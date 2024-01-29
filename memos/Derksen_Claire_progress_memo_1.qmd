@@ -3,7 +3,7 @@ title: "Progress Memo 1"
 subtitle: |
   | Final Project 
   | Data Science 2 with R (STAT 301-2)
-author: "YOUR NAME"
+author: "Claire Derksen"
 date: today
 
 format:
@@ -47,11 +47,14 @@ GitHub (free account) cannot store large files. If you try to commit and push a 
 
 ## Data source
 
-Blah blah blah^[an example of footnote --- [content in margins](https://quarto.org/docs/blog/posts/2022-02-17-advanced-layout/)]
+I used a subset of the million song dataset containing 10,000 songs.^[[Thierry Bertin-Mahieux, Daniel P.W. Ellis, Brian Whitman, and Paul Lamere. 
+The Million Song Dataset. In Proceedings of the 12th International Society
+for Music Information Retrieval Conference (ISMIR 2011), 2011.](http://millionsongdataset.com/)] The dataset includes some more literal variables like the duration of the song to things like danceability as determined by the Echo Nest, an artificial intelligence company. 
 
-## Why this data
+## Prediction problem
 
-Blah blah blah^[another footnote]
+My goal is to predict what year a song was released based on different aspects of the song. This is a regression problem. I chose this because I thought it would be interesting to try to predict year without directly listening to the music. Humans can be pretty good at this task so I wonder how a model would compare.
+
 
 ## Data quality & complexity check
 
