@@ -5,7 +5,7 @@
 library(tidyverse)
 library(rhdf5)
 
-#extract metadata from h5 files
+#extract and save metadata from h5 files
 allfiles <- list.files(pattern = ".h5$", recursive = TRUE)
 
 getmeta <- function(path){
@@ -13,6 +13,15 @@ getmeta <- function(path){
   list[[5]]
 }
 
+getanalysis <- function(path){
+  list <- h5read(path,"/analysis") 
+  list[[14]]
+}
+
+getmusic <- function(path){
+  list <- h5read(path,"/musicbrainz") 
+  list
+}
 
 metadata <- allfiles %>%
   map(\(path) getmeta(path)) %>%
@@ -21,4 +30,16 @@ metadata <- allfiles %>%
 
 write_rds(metadata, "data/raw/metadata.rds")
 
-h5read(allfiles[1],"/analysis")
+analysis <- allfiles %>%
+  map(\(path) getanalysis(path)) %>%
+  list_rbind() %>%
+  mutate(id = row_number())
+
+write_rds(metadata, "data/raw/metadata.rds")
+
+musicbrainz <- allfiles  %>%
+  map(\(path) getmusic(path)) %>%
+  list_rbind() %>%
+  mutate(id = row_number())
+
+getmusic(allfiles[1])
