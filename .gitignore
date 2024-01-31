@@ -43,3 +43,4 @@
 data/raw/fma_metadata/features.csv
 data/raw/fma_metadata/raw_tracks.csv
 data/raw/fma_metadata/tracks.csv
+data/raw/tracks.rds

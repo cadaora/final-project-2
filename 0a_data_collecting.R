@@ -3,43 +3,10 @@
 
 ## load packages ----
 library(tidyverse)
-library(rhdf5)
 
-#extract and save metadata from h5 files
-allfiles <- list.files(pattern = ".h5$", recursive = TRUE)
+#extract data
+tracks <- read_csv("data/raw/fma_metadata/tracks.csv")
+write_rds(tracks, "data/raw/tracks.rds")
 
-getmeta <- function(path){
-  list <- h5read(path,"/metadata") 
-  list[[5]]
-}
-
-getanalysis <- function(path){
-  list <- h5read(path,"/analysis") 
-  list[[14]]
-}
-
-getmusic <- function(path){
-  list <- h5read(path,"/musicbrainz") 
-  list
-}
-
-metadata <- allfiles %>%
-  map(\(path) getmeta(path)) %>%
-  list_rbind() %>%
-  mutate(id = row_number())
-
-write_rds(metadata, "data/raw/metadata.rds")
-
-analysis <- allfiles %>%
-  map(\(path) getanalysis(path)) %>%
-  list_rbind() %>%
-  mutate(id = row_number())
-
-write_rds(metadata, "data/raw/metadata.rds")
-
-musicbrainz <- allfiles  %>%
-  map(\(path) getmusic(path)) %>%
-  list_rbind() %>%
-  mutate(id = row_number())
-
-getmusic(allfiles[1])
+echonest <- read_csv("data/raw/fma_metadata/echonest.csv", skip = 2, col_select = track_id:song_hotttnesss)
+write_rds(echonest, "data/raw/echonest.rds")

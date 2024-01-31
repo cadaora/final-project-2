@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Claire Derksen">
-<meta name="dcterms.date" content="2024-01-29">
+<meta name="dcterms.date" content="2024-01-30">
 
 <title>Progress Memo 1</title>
 <style>
@@ -2994,8 +2994,7 @@ vertical-align: -.125em;
   <li><a href="#data-source" id="toc-data-source" class="nav-link active" data-scroll-target="#data-source">Data source</a></li>
   <li><a href="#prediction-problem" id="toc-prediction-problem" class="nav-link" data-scroll-target="#prediction-problem">Prediction problem</a></li>
   <li><a href="#data-quality-complexity-check" id="toc-data-quality-complexity-check" class="nav-link" data-scroll-target="#data-quality-complexity-check">Data quality &amp; complexity check</a></li>
-  <li><a href="#potential-data-issues" id="toc-potential-data-issues" class="nav-link" data-scroll-target="#potential-data-issues">Potential data issues</a></li>
-  <li><a href="#misc" id="toc-misc" class="nav-link" data-scroll-target="#misc">Misc</a></li>
+  <li><a href="#target-variable-analysis" id="toc-target-variable-analysis" class="nav-link" data-scroll-target="#target-variable-analysis">Target variable analysis</a></li>
   </ul>
 </nav>
 </div>
@@ -3022,7 +3021,7 @@ Data Science 2 with R (STAT 301-2)</p><p></p>
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">January 29, 2024</p>
+      <p class="date">January 30, 2024</p>
     </div>
   </div>
   
@@ -3032,20 +3031,6 @@ Data Science 2 with R (STAT 301-2)</p><p></p>
 
 </header>
 
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Memo format
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Like all other submissions for this course, we expect the memo to be neat and well organized. This a template to get you started.</p>
-<p>You should make this document your own. To help with this we have added a date to the yaml above (good whenever writing memos). You should remove this block when making this document your own.</p>
-</div>
-</div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -3056,43 +3041,24 @@ Github Repo Link
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>To link to your github <strong>repo</strong>sitory, appropriately edit the example link below. Meaning replace <code>https://your-github-repo-url</code> with your github repo url. Suggest verifying the link works before submitting.</p>
-<p><a href="https://your-github-repo-url">https://your-github-repo-url</a></p>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Warning
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>GitHub (free account) cannot store large files. If you try to commit and push a large dataset you will have an ERROR! Any file over 100 MB (100,000 KB) needs to be added to the <code>.gitignore</code> file BEFORE committing.</p>
-<p><strong>We may need to do that for files in your final project!</strong></p>
+<p><a href="https://github.com/stat301-2-2024-winter/final-project-2-cadaora">https://github.com/stat301-2-2024-winter/final-project-2-cadaora</a></p>
 </div>
 </div>
 <section id="data-source" class="level2 page-columns page-full">
 <h2 class="anchored" data-anchor-id="data-source">Data source</h2>
-<div class="page-columns page-full"><p>I used a subset of the million song dataset containing 10,000 songs.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The dataset has __ variables describing including some more literal variables like the duration of the song to things like danceability as determined by the Echo Nest.</p><div class="no-row-height column-margin column-container"><li id="fn1"><p><sup>1</sup> <a href="http://millionsongdataset.com/">Thierry Bertin-Mahieux, Daniel P.W. Ellis, Brian Whitman, and Paul Lamere. The Million Song Dataset. In Proceedings of the 12th International Society for Music Information Retrieval Conference (ISMIR 2011), 2011.</a></p></li></div></div>
+<div class="page-columns page-full"><p>I used the Free Music Archive (FMA) dataset which contains data on 106,574 different tracks.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The dataset includes some more literal variables like the duration of the song to things like danceability as determined by the Echo Nest, an artificial intelligence company.</p><div class="no-row-height column-margin column-container"><li id="fn1"><p><sup>1</sup> <a href="https://github.com/mdeff/fma/tree/master">FMA: A Dataset For Music Analysis</a></p></li></div></div>
 </section>
 <section id="prediction-problem" class="level2">
 <h2 class="anchored" data-anchor-id="prediction-problem">Prediction problem</h2>
-<p>My goal is to predict what year a song was released based on different aspects of the song. This is a regression problem. I chose this because I thought it would be interesting to try to predict year without directly listening to the music.</p>
+<p>My goal is to predict what year a song was released based on different aspects of the song. This is a regression problem. I chose this because I thought it would be interesting to try to predict year without directly listening to the music. Humans can be pretty good at this task so I wonder how a model would compare.</p>
 </section>
 <section id="data-quality-complexity-check" class="level2">
 <h2 class="anchored" data-anchor-id="data-quality-complexity-check">Data quality &amp; complexity check</h2>
-<p>Blah blah blah</p>
+<p>There are 2 files I’ll be using containing data on each of the tracks. There are 52 variables in <code>tracks.csv</code> and 747 in <code>echonest.csv</code> (many of which are time stamps of things like beat/tempo). One potential data issue is considering how to input genres since some tracks are multiple genres. I may have to convert to lists or perhaps start with them as many boolean variables. Many variables are/can be transformed into numerics such as tempo or danceability. Genre is currently in characters however I will probably convert it to a series of booleans.</p>
 </section>
-<section id="potential-data-issues" class="level2">
-<h2 class="anchored" data-anchor-id="potential-data-issues">Potential data issues</h2>
-<p>Blah blah blah</p>
-</section>
-<section id="misc" class="level2">
-<h2 class="anchored" data-anchor-id="misc">Misc</h2>
-<p>Blah Blah</p>
+<section id="target-variable-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="target-variable-analysis">Target variable analysis</h2>
+<p>A univariate analysis of the target variable. Identify and discuss potential issues (symmetry/unbalanced/skewness &amp; missingness) and discuss potential solutions such as transformations.</p>
 </section>
 
 
