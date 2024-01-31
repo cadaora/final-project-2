@@ -55,7 +55,7 @@ echo_year <- read_rds(here("data/raw/echonest.rds")) %>%
 ## Github Repo Link
 
 
-[https://github.com/stat301-2-2024-winter/final-project-2-cadaora](https://github.com/stat301-2-2024-winter/final-project-2-cadaora)
+[https://github.com/stat301-2-2024-winter/final-project-2-cadaora.git](https://github.com/stat301-2-2024-winter/final-project-2-cadaora.git)
 
 :::
 
@@ -100,7 +100,6 @@ The data distribution is unimodal with a left skew. 75% of the data is between 2
 
 ```{r}
 #| label: read tracks and echonest
-#| echo: true
 
 
 tracks_year %>%
@@ -128,11 +127,18 @@ echo_year$album_year %>%
 ```
 ## Missingness
 
-Without filtering, tracks has 0.08% of observations missing `track_id`, around 60% missing a top genre (`track_genre_top`) however only 20% are have no genre written at all (`track_genres`). Around 20% are missing the title and artist name as well. 40% are missing the date realsed which we need to train/test our data.
+Without filtering, tracks has 0.08% of observations missing `track_id`, around 60% missing a top genre (`track_genre_top`) however only 20% are have no genre written at all (`track_genres`). Around 20% are missing the title and artist name as well. 40% are missing the date realsed which we need to train/test our data. For echonest, luckily none of the variables I'm interested in have any missingness.
 ```{r}
+#|label: missingness
 tracks %>%
   select(track_id,album_date_released, artist_name, track_genre_top, track_genres,track_title) %>%
-  miss_var_summary()
+  miss_var_summary() %>%
+  kable()
+
+echonest %>%
+  select(track_id:valence) %>%
+  miss_var_summary() %>%
+  kable()
 ```
 
 ## Next Steps
