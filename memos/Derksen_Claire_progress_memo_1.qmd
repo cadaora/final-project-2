@@ -26,9 +26,28 @@ citation-location: margin
 library(tidyverse)
 library(here)
 library(knitr)
+library(naniar)
 
 #set seed
 set.seed(102)
+
+#import csvs
+tracks <- read_csv(here("data/raw/fma_metadata/tracks.csv"), 
+                   skip = 2, 
+                   col_select = track_id:track_title,
+                   n_max = 106574)
+echonest <- read_csv(here("data/raw/fma_metadata/echonest.csv"), 
+                     skip = 2, 
+                     col_select = track_id:song_hotttnesss)
+
+#read rds
+tracks_year <- read_rds(here("data/raw/tracks.rds")) %>%
+  mutate(album_date_released = mdy_hm(album_date_released),
+         album_year = year(album_date_released))
+
+echo_year <- read_rds(here("data/raw/echonest.rds")) %>%
+  mutate(album_date = mdy(album_date),
+         album_year = year(album_date))
 ```
 
 ::: {.callout-tip icon=false}
@@ -62,10 +81,7 @@ One potential data issue is considering how to input genres since some tracks ar
 #| label: show data can be read
 #| echo: true
 #tracks.csv
-read_csv(here("data/raw/fma_metadata/tracks.csv"), 
-                   skip = 2, 
-                   col_select = track_id:track_title,
-                   n_max = 106574) %>%
+tracks %>%
   mutate(track_id = as.numeric(track_id)) %>%
   filter(!is.na(track_id) & !is.na(album_date_released)) %>%
   select(track_id,album_date_released, artist_name, track_genre_top, track_genres,track_title) %>%
@@ -73,42 +89,51 @@ read_csv(here("data/raw/fma_metadata/tracks.csv"),
   kable()
 
 #echonest.csv
-read_csv(here("data/raw/fma_metadata/echonest.csv"), 
-                     skip = 2, 
-                     col_select = track_id:song_hotttnesss) %>%
+echonest %>%
   slice_sample(n = 3) %>%
   select(track_id:valence) %>%
   kable()
 ```
 
 ## Target variable analysis
-The data distribution is unimodal with a left skew. 75% of the data is between 2008-2021. One way this could be address is to sample equal amount from each decade. I checked the dates from `echonest.csv` just in case that might allow me to add some older dates however that showed a similar skew. Strangely album releases tend to fall on even years
+The data distribution is unimodal with a left skew. 75% of the data is between 2008-2021. One way this could be addressed is to sample equal amount from each decade. I checked the dates from `echonest.csv` just in case that might allow me to add some older dates however that showed a similar skew.
+
 ```{r}
 #| label: read tracks and echonest
 #| echo: true
-tracks_year <- read_rds(here("data/raw/tracks.rds")) %>%
-  mutate(album_date_released = mdy_hm(album_date_released),
-         album_year = year(album_date_released))
+
 
 tracks_year %>%
   ggplot(aes(x = album_year)) +
   geom_density() +
   xlim(c(1980,2020)) +
-  labs(title = "Tracks by album year",
+  labs(title = "Tracks by album year (tracks.csv)",
        x = "Album Year") +
   theme_minimal()
 
 tracks_year$album_year %>%
   summary()
 
-echo_year <- read_rds(here("data/raw/echonest.rds")) %>%
-  mutate(album_date = mdy(album_date),
-         album_year = year(album_date))
 
 echo_year %>%
-  ggplot(aes(x = album_year)) + geom_histogram()
+  ggplot(aes(x = album_year)) + 
+  geom_density() +
+  labs(title = "Tracks by album year (echonest.csv)",
+       x = "Album Year") +
+  theme_minimal()
 
 echo_year$album_year %>%
   summary()
 
 ```
+## Missingness
+
+Without filtering, tracks has 0.08% of observations missing `track_id`, around 60% missing a top genre (`track_genre_top`) however only 20% are have no genre written at all (`track_genres`). Around 20% are missing the title and artist name as well. 40% are missing the date realsed which we need to train/test our data.
+```{r}
+tracks %>%
+  select(track_id,album_date_released, artist_name, track_genre_top, track_genres,track_title) %>%
+  miss_var_summary()
+```
+
+## Next Steps
+I will check the spread of the target variable again after I've joined the two datasets. The next step will be to count how many observations are multigenre and determine whether it is worth it to set up all the dummy variables. It would be interesting to have a variable for whether the track is multigenre to see if there is an increase or decrease in multigenre music in recent years. I think I would also like to have a variable for how many characters are in the title of the song or artist or whether there are any capital letters in the song or artist name. Once I have determined what variable I'm using I will split the data into training and testing and begin creating models.
