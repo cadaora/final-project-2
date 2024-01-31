@@ -22,10 +22,13 @@ citation-location: margin
 
 ```{r}
 #| label: load_pkgs
-
+#load packages
 library(tidyverse)
 library(here)
 library(knitr)
+
+#set seed
+set.seed(102)
 ```
 
 ::: {.callout-tip icon=false}
@@ -42,44 +45,70 @@ library(knitr)
 ## Data source
 
 I used the Free Music Archive (FMA) dataset which contains data on 106,574 different tracks.^[[FMA: A Dataset For Music Analysis](https://github.com/mdeff/fma/tree/master)] The dataset includes some more literal variables like the duration of the song to things like danceability as determined by the Echo Nest, an artificial intelligence company. 
+Because Echo Nest's website has been shut down I need to look to secondary sources to learn the meaning of certain attributes. For example, I learned from another website that a danceability ranges from 0 meaning least danceable to 1 meaning most danceable and is determined by attributes like tempo, rhythm stability, beat strength, and overall regularity.^[[Spotify's Danceability](https://ratpie.org/2021/02/25/a-truth-based-alternative-to-spotifys-danceability-index/)] 
 
 ## Prediction problem
 
-My goal is to predict what year a song was released based on different aspects of the song. This is a regression problem. I chose this because I thought it would be interesting to try to predict year without directly listening to the music. Humans can be pretty good at this task so I wonder how a model would compare.
+My goal is to predict what year a song was released based on different aspects of the song. This is a regression problem. I chose this because I thought it would be interesting to try to predict year without directly listening to the music. Humans can be pretty good at this task so I wonder how a model would compare. I would expect certain genres like funk and disco to be more likely to be made less recently than genres like dubstep. I also wonder if there are any general trends in attributes like tempo or energy.
 
 
 ## Data quality & complexity check
 
-There are 2 files I'll be using containing data on each of the tracks. There are 53 variables in `tracks.csv` and 747 in `echonest.csv` (many of which are time stamps of things like beat/tempo). I only kept the tracks with numeric track ids so that I could match the data from the two files which left me with 83877 observations. For some reason the original file has many observations that just have song lyrics in the track id column so I filtered those out.
-One potential data issue is considering how to input genres since some tracks are multiple genres. I may have to convert to lists or perhaps start with them as many boolean variables. Many variables are/can be transformed into numerics such as tempo or danceability. Genre is currently in characters however I will probably convert it to a series of booleans.
+There are 2 files I'll be using containing data on each of the tracks. I'll be starting with 53 variables from `tracks.csv` and 26 from `echonest.csv` . After filtering I had 56853 observations in `tracks.csv` and 13128 in `echonest.csv`. For some reason the original file has many observations that just have song lyrics in the track id column so I filtered those out. I plan on using `track_id` to combine the two datasets.
+I decided to also remove any observation with an unknown album release data since we are using that as the target variable. I decided to rely on `album_date_released` in `tracks.csv` rather than `album_date` in `echonest.csv` but it could prove useful to use `album_date` in cases where `album_date_released` is unknown but I'll only do that if I do not have enough training/testing data to avoid any inconsistency.
+One potential data issue is considering how to input genres since some tracks are multiple genres. I may have to convert to lists or perhaps start with them as many boolean variables. Many variables are/can be transformed into numerics such as tempo or danceability. Genre is currently in characters however I will probably convert it to a series of booleans using `genres.csv`. It may have to create a function that makes a dummy variable for each type of genre so that I don't have to do it manually. If this proves too difficult I could just do my project on one genre tracks.
+
 ```{r}
 #| label: show data can be read
 #| echo: true
-
+#tracks.csv
 read_csv(here("data/raw/fma_metadata/tracks.csv"), 
                    skip = 2, 
                    col_select = track_id:track_title,
                    n_max = 106574) %>%
   mutate(track_id = as.numeric(track_id)) %>%
-  filter(!is.na(track_id)) %>%
-  slice_head(n = 5) %>%
+  filter(!is.na(track_id) & !is.na(album_date_released)) %>%
+  select(track_id,album_date_released, artist_name, track_genre_top, track_genres,track_title) %>%
+  slice_sample(n = 3) %>%
   kable()
 
+#echonest.csv
 read_csv(here("data/raw/fma_metadata/echonest.csv"), 
                      skip = 2, 
                      col_select = track_id:song_hotttnesss) %>%
-  slice_head(n = 5) %>%
+  slice_sample(n = 3) %>%
+  select(track_id:valence) %>%
   kable()
 ```
 
 ## Target variable analysis
-A univariate analysis of the target variable. Identify and discuss potential issues (symmetry/unbalanced/skewness & missingness) and discuss potential solutions such as transformations. 
+The data distribution is unimodal with a left skew. 75% of the data is between 2008-2021. One way this could be address is to sample equal amount from each decade. I checked the dates from `echonest.csv` just in case that might allow me to add some older dates however that showed a similar skew. Strangely album releases tend to fall on even years
 ```{r}
 #| label: read tracks and echonest
 #| echo: true
-read_rds(here("data/raw/tracks.rds")) %>%
+tracks_year <- read_rds(here("data/raw/tracks.rds")) %>%
   mutate(album_date_released = mdy_hm(album_date_released),
          album_year = year(album_date_released))
 
+tracks_year %>%
+  ggplot(aes(x = album_year)) +
+  geom_density() +
+  xlim(c(1980,2020)) +
+  labs(title = "Tracks by album year",
+       x = "Album Year") +
+  theme_minimal()
+
+tracks_year$album_year %>%
+  summary()
+
+echo_year <- read_rds(here("data/raw/echonest.rds")) %>%
+  mutate(album_date = mdy(album_date),
+         album_year = year(album_date))
+
+echo_year %>%
+  ggplot(aes(x = album_year)) + geom_histogram()
+
+echo_year$album_year %>%
+  summary()
 
 ```

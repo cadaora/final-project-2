@@ -3080,506 +3080,93 @@ Github Repo Link
 </div>
 <section id="data-source" class="level2 page-columns page-full">
 <h2 class="anchored" data-anchor-id="data-source">Data source</h2>
-<div class="page-columns page-full"><p>I used the Free Music Archive (FMA) dataset which contains data on 106,574 different tracks.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The dataset includes some more literal variables like the duration of the song to things like danceability as determined by the Echo Nest, an artificial intelligence company.</p><div class="no-row-height column-margin column-container"><li id="fn1"><p><sup>1</sup> <a href="https://github.com/mdeff/fma/tree/master">FMA: A Dataset For Music Analysis</a></p></li></div></div>
+<div class="page-columns page-full"><p>I used the Free Music Archive (FMA) dataset which contains data on 106,574 different tracks.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The dataset includes some more literal variables like the duration of the song to things like danceability as determined by the Echo Nest, an artificial intelligence company. Because Echo Nest’s website has been shut down I need to look to secondary sources to learn the meaning of certain attributes. For example, I learned from another website that a danceability ranges from 0 meaning least danceable to 1 meaning most danceable and is determined by attributes like tempo, rhythm stability, beat strength, and overall regularity.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p><div class="no-row-height column-margin column-container"><li id="fn1"><p><sup>1</sup> <a href="https://github.com/mdeff/fma/tree/master">FMA: A Dataset For Music Analysis</a></p></li><li id="fn2"><p><sup>2</sup> <a href="https://ratpie.org/2021/02/25/a-truth-based-alternative-to-spotifys-danceability-index/">Spotify’s Danceability</a></p></li></div></div>
 </section>
 <section id="prediction-problem" class="level2">
 <h2 class="anchored" data-anchor-id="prediction-problem">Prediction problem</h2>
-<p>My goal is to predict what year a song was released based on different aspects of the song. This is a regression problem. I chose this because I thought it would be interesting to try to predict year without directly listening to the music. Humans can be pretty good at this task so I wonder how a model would compare.</p>
+<p>My goal is to predict what year a song was released based on different aspects of the song. This is a regression problem. I chose this because I thought it would be interesting to try to predict year without directly listening to the music. Humans can be pretty good at this task so I wonder how a model would compare. I would expect certain genres like funk and disco to be more likely to be made less recently than genres like dubstep. I also wonder if there are any general trends in attributes like tempo or energy.</p>
 </section>
 <section id="data-quality-complexity-check" class="level2">
 <h2 class="anchored" data-anchor-id="data-quality-complexity-check">Data quality &amp; complexity check</h2>
-<p>There are 2 files I’ll be using containing data on each of the tracks. There are 53 variables in <code>tracks.csv</code> and 747 in <code>echonest.csv</code> (many of which are time stamps of things like beat/tempo). I only kept the tracks with numeric track ids so that I could match the data from the two files which left me with 83877 observations. For some reason the original file has many observations that just have song lyrics in the track id column so I filtered those out. One potential data issue is considering how to input genres since some tracks are multiple genres. I may have to convert to lists or perhaps start with them as many boolean variables. Many variables are/can be transformed into numerics such as tempo or danceability. Genre is currently in characters however I will probably convert it to a series of booleans.</p>
+<p>There are 2 files I’ll be using containing data on each of the tracks. I’ll be starting with 53 variables from <code>tracks.csv</code> and 26 from <code>echonest.csv</code> . After filtering I had 56853 observations in <code>tracks.csv</code> and 13128 in <code>echonest.csv</code>. For some reason the original file has many observations that just have song lyrics in the track id column so I filtered those out. I plan on using <code>track_id</code> to combine the two datasets. I decided to also remove any observation with an unknown album release data since we are using that as the target variable. I decided to rely on <code>album_date_released</code> in <code>tracks.csv</code> rather than <code>album_date</code> in <code>echonest.csv</code> but it could prove useful to use <code>album_date</code> in cases where <code>album_date_released</code> is unknown but I’ll only do that if I do not have enough training/testing data to avoid any inconsistency. One potential data issue is considering how to input genres since some tracks are multiple genres. I may have to convert to lists or perhaps start with them as many boolean variables. Many variables are/can be transformed into numerics such as tempo or danceability. Genre is currently in characters however I will probably convert it to a series of booleans using <code>genres.csv</code>. It may have to create a function that makes a dummy variable for each type of genre so that I don’t have to do it manually. If this proves too difficult I could just do my project on one genre tracks.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_csv</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/fma_metadata/tracks.csv&quot;</span>), </span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">skip =</span> <span class="dv">2</span>, </span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">col_select =</span> track_id<span class="sc">:</span>track_title,</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">n_max =</span> <span class="dv">106574</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">track_id =</span> <span class="fu">as.numeric</span>(track_id)) <span class="sc">%&gt;%</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(track_id)) <span class="sc">%&gt;%</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#tracks.csv</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">read_csv</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/fma_metadata/tracks.csv&quot;</span>), </span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">skip =</span> <span class="dv">2</span>, </span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">col_select =</span> track_id<span class="sc">:</span>track_title,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                   <span class="at">n_max =</span> <span class="dv">106574</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">track_id =</span> <span class="fu">as.numeric</span>(track_id)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(track_id) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(album_date_released)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(track_id,album_date_released, artist_name, track_genre_top, track_genres,track_title) <span class="sc">%&gt;%</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
 <colgroup>
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 1%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 1%">
-<col style="width: 0%">
-<col style="width: 2%">
-<col style="width: 41%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 5%">
-<col style="width: 0%">
-<col style="width: 8%">
-<col style="width: 7%">
-<col style="width: 1%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 3%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
-<col style="width: 0%">
+<col style="width: 10%">
+<col style="width: 23%">
+<col style="width: 15%">
+<col style="width: 19%">
+<col style="width: 16%">
+<col style="width: 14%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: right;">track_id</th>
-<th style="text-align: left;">album_comments</th>
-<th style="text-align: left;">album_date_created</th>
 <th style="text-align: left;">album_date_released</th>
-<th style="text-align: left;">album_engineer</th>
-<th style="text-align: left;">album_favorites</th>
-<th style="text-align: left;">album_id</th>
-<th style="text-align: left;">album_information</th>
-<th style="text-align: left;">album_listens</th>
-<th style="text-align: left;">album_producer</th>
-<th style="text-align: left;">album_tags</th>
-<th style="text-align: left;">album_title</th>
-<th style="text-align: left;">album_tracks</th>
-<th style="text-align: left;">album_type</th>
-<th style="text-align: left;">artist_active_year_begin</th>
-<th style="text-align: left;">artist_active_year_end</th>
-<th style="text-align: left;">artist_associated_labels</th>
-<th style="text-align: left;">artist_bio</th>
-<th style="text-align: left;">artist_comments</th>
-<th style="text-align: left;">artist_date_created</th>
-<th style="text-align: left;">artist_favorites</th>
-<th style="text-align: left;">artist_id</th>
-<th style="text-align: left;">artist_latitude</th>
-<th style="text-align: left;">artist_location</th>
-<th style="text-align: left;">artist_longitude</th>
-<th style="text-align: left;">artist_members</th>
 <th style="text-align: left;">artist_name</th>
-<th style="text-align: left;">artist_related_projects</th>
-<th style="text-align: left;">artist_tags</th>
-<th style="text-align: left;">artist_website</th>
-<th style="text-align: left;">artist_wikipedia_page</th>
-<th style="text-align: left;">set_split</th>
-<th style="text-align: left;">set_subset</th>
-<th style="text-align: left;">track_bit_rate</th>
-<th style="text-align: left;">track_comments</th>
-<th style="text-align: left;">track_composer</th>
-<th style="text-align: left;">track_date_created</th>
-<th style="text-align: left;">track_date_recorded</th>
-<th style="text-align: left;">track_duration</th>
-<th style="text-align: left;">track_favorites</th>
 <th style="text-align: left;">track_genre_top</th>
 <th style="text-align: left;">track_genres</th>
-<th style="text-align: left;">track_genres_all</th>
-<th style="text-align: left;">track_information</th>
-<th style="text-align: left;">track_interest</th>
-<th style="text-align: left;">track_language_code</th>
-<th style="text-align: left;">track_license</th>
-<th style="text-align: left;">track_listens</th>
-<th style="text-align: left;">track_lyricist</th>
-<th style="text-align: right;">track_number</th>
-<th style="text-align: left;">track_publisher</th>
-<th style="text-align: left;">track_tags</th>
 <th style="text-align: left;">track_title</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: right;">2</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">11/26/2008 1:44</td>
-<td style="text-align: left;">1/5/2009 0:00</td>
+<td style="text-align: right;">71051</td>
+<td style="text-align: left;">10/15/2012 0:00</td>
+<td style="text-align: left;">epsilon not</td>
 <td style="text-align: left;">NA</td>
-<td style="text-align: left;">4</td>
-<td style="text-align: left;">1</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">6073</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">AWOL - A Way Of Life</td>
-<td style="text-align: left;">7</td>
-<td style="text-align: left;">Album</td>
-<td style="text-align: left;">1/1/2006 0:00</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">11/26/2008 1:42</td>
-<td style="text-align: left;">9</td>
-<td style="text-align: left;">1</td>
-<td style="text-align: left;">40.0583238</td>
-<td style="text-align: left;">New Jersey</td>
-<td style="text-align: left;">-74.4056612</td>
-<td style="text-align: left;">Sajje Morocco,Brownbum,ZawidaGod,Custodian of Records,Zooberelli the Don,F.A.H,MadSicka,Damien Omenicci..and a van load more…</td>
-<td style="text-align: left;">AWOL</td>
-<td style="text-align: left;">The list of past projects is 2 long but every1 and every style from Tabby Bonet 2 M.O.P..Azillion Records Flagship trackmaster DJ BrownBum is a beat Wizard…..A-2-Z..illion….(right now working with JerseyBlock Ent)</td>
-<td style="text-align: left;">[‘awol’]</td>
-<td style="text-align: left;">http://www.AzillionRecords.blogspot.com</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">training</td>
-<td style="text-align: left;">small</td>
-<td style="text-align: left;">256000</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">11/26/2008 1:48</td>
-<td style="text-align: left;">11/26/2008 0:00</td>
-<td style="text-align: left;">168</td>
-<td style="text-align: left;">2</td>
-<td style="text-align: left;">Hip-Hop</td>
-<td style="text-align: left;">[21]</td>
-<td style="text-align: left;">[21]</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">4656</td>
-<td style="text-align: left;">en</td>
-<td style="text-align: left;">Attribution-NonCommercial-ShareAlike 3.0 International</td>
-<td style="text-align: left;">1293</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">Food</td>
+<td style="text-align: left;">[15, 21, 107]</td>
+<td style="text-align: left;">acoustica</td>
 </tr>
 <tr class="even">
-<td style="text-align: right;">3</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">11/26/2008 1:44</td>
-<td style="text-align: left;">1/5/2009 0:00</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">4</td>
-<td style="text-align: left;">1</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">6073</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">AWOL - A Way Of Life</td>
-<td style="text-align: left;">7</td>
-<td style="text-align: left;">Album</td>
-<td style="text-align: left;">1/1/2006 0:00</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">11/26/2008 1:42</td>
-<td style="text-align: left;">9</td>
-<td style="text-align: left;">1</td>
-<td style="text-align: left;">40.0583238</td>
-<td style="text-align: left;">New Jersey</td>
-<td style="text-align: left;">-74.4056612</td>
-<td style="text-align: left;">Sajje Morocco,Brownbum,ZawidaGod,Custodian of Records,Zooberelli the Don,F.A.H,MadSicka,Damien Omenicci..and a van load more…</td>
-<td style="text-align: left;">AWOL</td>
-<td style="text-align: left;">The list of past projects is 2 long but every1 and every style from Tabby Bonet 2 M.O.P..Azillion Records Flagship trackmaster DJ BrownBum is a beat Wizard…..A-2-Z..illion….(right now working with JerseyBlock Ent)</td>
-<td style="text-align: left;">[‘awol’]</td>
-<td style="text-align: left;">http://www.AzillionRecords.blogspot.com</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">training</td>
-<td style="text-align: left;">medium</td>
-<td style="text-align: left;">256000</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">11/26/2008 1:48</td>
-<td style="text-align: left;">11/26/2008 0:00</td>
-<td style="text-align: left;">237</td>
-<td style="text-align: left;">1</td>
-<td style="text-align: left;">Hip-Hop</td>
-<td style="text-align: left;">[21]</td>
-<td style="text-align: left;">[21]</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">1470</td>
-<td style="text-align: left;">en</td>
-<td style="text-align: left;">Attribution-NonCommercial-ShareAlike 3.0 International</td>
-<td style="text-align: left;">514</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">Electric Ave</td>
+<td style="text-align: right;">77865</td>
+<td style="text-align: left;">2/11/2013 0:00</td>
+<td style="text-align: left;">Com. Gen.</td>
+<td style="text-align: left;">Electronic</td>
+<td style="text-align: left;">[15]</td>
+<td style="text-align: left;">God’s Bath</td>
 </tr>
 <tr class="odd">
-<td style="text-align: right;">5</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">11/26/2008 1:44</td>
-<td style="text-align: left;">1/5/2009 0:00</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">4</td>
-<td style="text-align: left;">1</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">6073</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">AWOL - A Way Of Life</td>
-<td style="text-align: left;">7</td>
-<td style="text-align: left;">Album</td>
-<td style="text-align: left;">1/1/2006 0:00</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">11/26/2008 1:42</td>
-<td style="text-align: left;">9</td>
-<td style="text-align: left;">1</td>
-<td style="text-align: left;">40.0583238</td>
-<td style="text-align: left;">New Jersey</td>
-<td style="text-align: left;">-74.4056612</td>
-<td style="text-align: left;">Sajje Morocco,Brownbum,ZawidaGod,Custodian of Records,Zooberelli the Don,F.A.H,MadSicka,Damien Omenicci..and a van load more…</td>
-<td style="text-align: left;">AWOL</td>
-<td style="text-align: left;">The list of past projects is 2 long but every1 and every style from Tabby Bonet 2 M.O.P..Azillion Records Flagship trackmaster DJ BrownBum is a beat Wizard…..A-2-Z..illion….(right now working with JerseyBlock Ent)</td>
-<td style="text-align: left;">[‘awol’]</td>
-<td style="text-align: left;">http://www.AzillionRecords.blogspot.com</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">training</td>
-<td style="text-align: left;">small</td>
-<td style="text-align: left;">256000</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">11/26/2008 1:48</td>
-<td style="text-align: left;">11/26/2008 0:00</td>
-<td style="text-align: left;">206</td>
-<td style="text-align: left;">6</td>
-<td style="text-align: left;">Hip-Hop</td>
-<td style="text-align: left;">[21]</td>
-<td style="text-align: left;">[21]</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">1933</td>
-<td style="text-align: left;">en</td>
-<td style="text-align: left;">Attribution-NonCommercial-ShareAlike 3.0 International</td>
-<td style="text-align: left;">1151</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">This World</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">10</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">11/26/2008 1:45</td>
-<td style="text-align: left;">2/6/2008 0:00</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">4</td>
-<td style="text-align: left;">6</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">47632</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">Constant Hitmaker</td>
-<td style="text-align: left;">2</td>
-<td style="text-align: left;">Album</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">Mexican Summer, Richie Records, Woodsist, Skulltones</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">3</td>
-<td style="text-align: left;">11/26/2008 1:42</td>
-<td style="text-align: left;">74</td>
-<td style="text-align: left;">6</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">Kurt Vile, the Violators</td>
-<td style="text-align: left;">Kurt Vile</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[‘philly’, ‘kurt vile’]</td>
-<td style="text-align: left;">http://kurtvile.com</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">training</td>
-<td style="text-align: left;">small</td>
-<td style="text-align: left;">192000</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">Kurt Vile</td>
-<td style="text-align: left;">11/25/2008 17:49</td>
-<td style="text-align: left;">11/26/2008 0:00</td>
-<td style="text-align: left;">161</td>
-<td style="text-align: left;">178</td>
-<td style="text-align: left;">Pop</td>
-<td style="text-align: left;">[10]</td>
-<td style="text-align: left;">[10]</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">54881</td>
-<td style="text-align: left;">en</td>
-<td style="text-align: left;">Attribution-NonCommercial-NoDerivatives (aka Music Sharing) 3.0 International</td>
-<td style="text-align: left;">50135</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">Freeway</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">20</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">11/26/2008 1:45</td>
-<td style="text-align: left;">1/6/2009 0:00</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">2</td>
-<td style="text-align: left;">4</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">2710</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">Niris</td>
-<td style="text-align: left;">13</td>
-<td style="text-align: left;">Album</td>
-<td style="text-align: left;">1/1/1990 0:00</td>
-<td style="text-align: left;">1/1/2011 0:00</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="even">
-<td style="text-align: right;"></td>
-<td style="text-align: left;">2</td>
-<td style="text-align: left;">11/26/2008 1:42</td>
-<td style="text-align: left;">10</td>
-<td style="text-align: left;">4</td>
-<td style="text-align: left;">51.895927</td>
-<td style="text-align: left;">Colchester England</td>
-<td style="text-align: left;">0.891874</td>
-<td style="text-align: left;">Nicky Cook</td>
-<td style="text-align: left;">Nicky Cook</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[‘instrumentals’, ‘experimental pop’, ‘post punk’, ‘experimental rock’, ‘soundtracks’, ‘lo fi’, ‘nicky’, ‘impro’, ‘cook’, ‘nicky andrews’, ‘ukelele’, ‘nicky cook’, ‘singer songwriter’, ‘tabla’]</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">training</td>
-<td style="text-align: left;">large</td>
-<td style="text-align: left;">256000</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">11/26/2008 1:48</td>
-<td style="text-align: left;">1/1/2008 0:00</td>
-<td style="text-align: left;">311</td>
-<td style="text-align: left;">0</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[76, 103]</td>
-<td style="text-align: left;">[17, 10, 76, 103]</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">978</td>
-<td style="text-align: left;">en</td>
-<td style="text-align: left;">Attribution-NonCommercial-NoDerivatives (aka Music Sharing) 3.0 International</td>
-<td style="text-align: left;">361</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">3</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">[]</td>
-<td style="text-align: left;">Spiritual Level</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: right;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
+<td style="text-align: right;">60967</td>
+<td style="text-align: left;">1/12/2012 0:00</td>
+<td style="text-align: left;">floppy knobs</td>
+<td style="text-align: left;">Experimental</td>
+<td style="text-align: left;">[6]</td>
+<td style="text-align: left;">d-p-</td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_csv</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/fma_metadata/echonest.csv&quot;</span>), </span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">skip =</span> <span class="dv">2</span>, </span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">col_select =</span> track_id<span class="sc">:</span>song_hotttnesss) <span class="sc">%&gt;%</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#echonest.csv</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">read_csv</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/fma_metadata/echonest.csv&quot;</span>), </span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">skip =</span> <span class="dv">2</span>, </span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">col_select =</span> track_id<span class="sc">:</span>song_hotttnesss) <span class="sc">%&gt;%</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(track_id<span class="sc">:</span>valence) <span class="sc">%&gt;%</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <table class="table table-sm table-striped small">
 <colgroup>
-<col style="width: 2%">
-<col style="width: 3%">
-<col style="width: 3%">
-<col style="width: 2%">
-<col style="width: 4%">
-<col style="width: 2%">
-<col style="width: 2%">
-<col style="width: 1%">
-<col style="width: 2%">
-<col style="width: 2%">
-<col style="width: 4%">
-<col style="width: 3%">
-<col style="width: 5%">
-<col style="width: 4%">
-<col style="width: 2%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 5%">
-<col style="width: 4%">
-<col style="width: 5%">
-<col style="width: 4%">
-<col style="width: 4%">
-<col style="width: 4%">
-<col style="width: 3%">
-<col style="width: 3%">
+<col style="width: 8%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 9%">
+<col style="width: 16%">
+<col style="width: 9%">
+<col style="width: 11%">
+<col style="width: 7%">
+<col style="width: 9%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -3592,165 +3179,41 @@ Github Repo Link
 <th style="text-align: right;">speechiness</th>
 <th style="text-align: right;">tempo</th>
 <th style="text-align: right;">valence</th>
-<th style="text-align: left;">album_date</th>
-<th style="text-align: left;">album_name</th>
-<th style="text-align: right;">artist_latitude</th>
-<th style="text-align: left;">artist_location</th>
-<th style="text-align: right;">artist_longitude</th>
-<th style="text-align: left;">artist_name</th>
-<th style="text-align: left;">release</th>
-<th style="text-align: right;">artist_discovery_rank</th>
-<th style="text-align: right;">artist_familiarity_rank</th>
-<th style="text-align: right;">artist_hotttnesss_rank</th>
-<th style="text-align: right;">song_currency_rank</th>
-<th style="text-align: right;">song_hotttnesss_rank</th>
-<th style="text-align: right;">artist_discovery</th>
-<th style="text-align: right;">artist_familiarity</th>
-<th style="text-align: right;">artist_hotttnesss</th>
-<th style="text-align: right;">song_currency</th>
-<th style="text-align: right;">song_hotttnesss</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0.4166752</td>
-<td style="text-align: right;">0.6758940</td>
-<td style="text-align: right;">0.6344763</td>
-<td style="text-align: right;">0.0106281</td>
-<td style="text-align: right;">0.1776466</td>
-<td style="text-align: right;">0.1593101</td>
-<td style="text-align: right;">165.922</td>
-<td style="text-align: right;">0.5766610</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: right;">32.6783</td>
-<td style="text-align: left;">Georgia, US</td>
-<td style="text-align: right;">-83.2230</td>
-<td style="text-align: left;">AWOL</td>
-<td style="text-align: left;">AWOL - A Way Of Life</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">0.3889899</td>
-<td style="text-align: right;">0.386740</td>
-<td style="text-align: right;">0.406370</td>
-<td style="text-align: right;">0.000000</td>
-<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">20666</td>
+<td style="text-align: right;">0.9762609</td>
+<td style="text-align: right;">0.7233744</td>
+<td style="text-align: right;">0.2391431</td>
+<td style="text-align: right;">0.9432101</td>
+<td style="text-align: right;">0.1814669</td>
+<td style="text-align: right;">0.0476943</td>
+<td style="text-align: right;">169.626</td>
+<td style="text-align: right;">0.0949677</td>
 </tr>
 <tr class="even">
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">0.3744078</td>
-<td style="text-align: right;">0.5286431</td>
-<td style="text-align: right;">0.8174611</td>
-<td style="text-align: right;">0.0018511</td>
-<td style="text-align: right;">0.1058799</td>
-<td style="text-align: right;">0.4618181</td>
-<td style="text-align: right;">126.957</td>
-<td style="text-align: right;">0.2692402</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: right;">32.6783</td>
-<td style="text-align: left;">Georgia, US</td>
-<td style="text-align: right;">-83.2230</td>
-<td style="text-align: left;">AWOL</td>
-<td style="text-align: left;">AWOL - A Way Of Life</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">0.3889899</td>
-<td style="text-align: right;">0.386740</td>
-<td style="text-align: right;">0.406370</td>
-<td style="text-align: right;">0.000000</td>
-<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">41587</td>
+<td style="text-align: right;">0.3854887</td>
+<td style="text-align: right;">0.6431185</td>
+<td style="text-align: right;">0.9250414</td>
+<td style="text-align: right;">0.6614454</td>
+<td style="text-align: right;">0.2267158</td>
+<td style="text-align: right;">0.0853494</td>
+<td style="text-align: right;">86.654</td>
+<td style="text-align: right;">0.2645266</td>
 </tr>
 <tr class="odd">
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">0.0435669</td>
-<td style="text-align: right;">0.7455659</td>
-<td style="text-align: right;">0.7014700</td>
-<td style="text-align: right;">0.0006968</td>
-<td style="text-align: right;">0.3731433</td>
-<td style="text-align: right;">0.1245953</td>
-<td style="text-align: right;">100.260</td>
-<td style="text-align: right;">0.6216612</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: right;">32.6783</td>
-<td style="text-align: left;">Georgia, US</td>
-<td style="text-align: right;">-83.2230</td>
-<td style="text-align: left;">AWOL</td>
-<td style="text-align: left;">AWOL - A Way Of Life</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">0.3889899</td>
-<td style="text-align: right;">0.386740</td>
-<td style="text-align: right;">0.406370</td>
-<td style="text-align: right;">0.000000</td>
-<td style="text-align: right;">0.000000</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">10</td>
-<td style="text-align: right;">0.9516700</td>
-<td style="text-align: right;">0.6581787</td>
-<td style="text-align: right;">0.9245252</td>
-<td style="text-align: right;">0.9654270</td>
-<td style="text-align: right;">0.1154739</td>
-<td style="text-align: right;">0.0329852</td>
-<td style="text-align: right;">111.562</td>
-<td style="text-align: right;">0.9635899</td>
-<td style="text-align: left;">3/11/2008</td>
-<td style="text-align: left;">Constant Hitmaker</td>
-<td style="text-align: right;">39.9523</td>
-<td style="text-align: left;">Philadelphia, PA, US</td>
-<td style="text-align: right;">-75.1624</td>
-<td style="text-align: left;">Kurt Vile</td>
-<td style="text-align: left;">Constant Hitmaker</td>
-<td style="text-align: right;">2635</td>
-<td style="text-align: right;">2544</td>
-<td style="text-align: right;">397</td>
-<td style="text-align: right;">115691</td>
-<td style="text-align: right;">67609</td>
-<td style="text-align: right;">0.5573390</td>
-<td style="text-align: right;">0.614272</td>
-<td style="text-align: right;">0.798387</td>
-<td style="text-align: right;">0.005158</td>
-<td style="text-align: right;">0.354516</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">134</td>
-<td style="text-align: right;">0.4522173</td>
-<td style="text-align: right;">0.5132380</td>
-<td style="text-align: right;">0.5604099</td>
-<td style="text-align: right;">0.0194427</td>
-<td style="text-align: right;">0.0965667</td>
-<td style="text-align: right;">0.5255194</td>
-<td style="text-align: right;">114.290</td>
-<td style="text-align: right;">0.8940723</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: right;">32.6783</td>
-<td style="text-align: left;">Georgia, US</td>
-<td style="text-align: right;">-83.2230</td>
-<td style="text-align: left;">AWOL</td>
-<td style="text-align: left;">AWOL - A Way Of Life</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">NA</td>
-<td style="text-align: right;">0.3889899</td>
-<td style="text-align: right;">0.386740</td>
-<td style="text-align: right;">0.406370</td>
-<td style="text-align: right;">0.000000</td>
-<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">53736</td>
+<td style="text-align: right;">0.7367511</td>
+<td style="text-align: right;">0.3298834</td>
+<td style="text-align: right;">0.6850131</td>
+<td style="text-align: right;">0.8794935</td>
+<td style="text-align: right;">0.7589849</td>
+<td style="text-align: right;">0.0394102</td>
+<td style="text-align: right;">178.405</td>
+<td style="text-align: right;">0.7650806</td>
 </tr>
 </tbody>
 </table>
@@ -3759,32 +3222,42 @@ Github Repo Link
 </section>
 <section id="target-variable-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="target-variable-analysis">Target variable analysis</h2>
-<p>A univariate analysis of the target variable. Identify and discuss potential issues (symmetry/unbalanced/skewness &amp; missingness) and discuss potential solutions such as transformations.</p>
+<p>The data distribution is unimodal with a left skew. 75% of the data is between 2008-2021. One way this could be address is to sample equal amount from each decade. I checked the dates from <code>echonest.csv</code> just in case that might allow me to add some older dates however that showed a similar skew. Strangely album releases tend to fall on even years</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_rds</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/tracks.rds&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tracks_year <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/tracks.rds&quot;</span>)) <span class="sc">%&gt;%</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">album_date_released =</span> <span class="fu">mdy_hm</span>(album_date_released),</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">album_year =</span> <span class="fu">year</span>(album_date_released))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">album_year =</span> <span class="fu">year</span>(album_date_released))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>tracks_year <span class="sc">%&gt;%</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> album_year)) <span class="sc">+</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">1980</span>,<span class="dv">2020</span>)) <span class="sc">+</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Tracks by album year&quot;</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">&quot;Album Year&quot;</span>) <span class="sc">+</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<p><img src="data:image/png;base64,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" class="img-fluid" width="672"></p>
+</div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tracks_year<span class="sc">$</span>album_year <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 83,877 × 54
-   track_id album_comments album_date_created album_date_released album_engineer
-      &lt;dbl&gt; &lt;chr&gt;          &lt;chr&gt;              &lt;dttm&gt;              &lt;chr&gt;         
- 1        2 0              11/26/2008 1:44    2009-01-05 00:00:00 &lt;NA&gt;          
- 2        3 0              11/26/2008 1:44    2009-01-05 00:00:00 &lt;NA&gt;          
- 3        5 0              11/26/2008 1:44    2009-01-05 00:00:00 &lt;NA&gt;          
- 4       10 0              11/26/2008 1:45    2008-02-06 00:00:00 &lt;NA&gt;          
- 5       20 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
- 6       26 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
- 7       30 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
- 8       46 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
- 9       48 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
-10      134 0              11/26/2008 1:44    2009-01-05 00:00:00 &lt;NA&gt;          
-# ℹ 83,867 more rows
-# ℹ 49 more variables: album_favorites &lt;chr&gt;, album_id &lt;chr&gt;,
-#   album_information &lt;chr&gt;, album_listens &lt;chr&gt;, album_producer &lt;chr&gt;,
-#   album_tags &lt;chr&gt;, album_title &lt;chr&gt;, album_tracks &lt;chr&gt;, album_type &lt;chr&gt;,
-#   artist_active_year_begin &lt;chr&gt;, artist_active_year_end &lt;chr&gt;,
-#   artist_associated_labels &lt;chr&gt;, artist_bio &lt;chr&gt;, artist_comments &lt;chr&gt;,
-#   artist_date_created &lt;chr&gt;, artist_favorites &lt;chr&gt;, artist_id &lt;chr&gt;, …</code></pre>
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   1902    2008    2011    2010    2013    2021 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>echo_year <span class="ot">&lt;-</span> <span class="fu">read_rds</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/echonest.rds&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">album_date =</span> <span class="fu">mdy</span>(album_date),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">album_year =</span> <span class="fu">year</span>(album_date))</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>echo_year <span class="sc">%&gt;%</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> album_year)) <span class="sc">+</span> <span class="fu">geom_histogram</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<p><img src="data:image/png;base64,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" class="img-fluid" width="672"></p>
+</div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>echo_year<span class="sc">$</span>album_year <span class="sc">%&gt;%</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA&#39;s 
+   1991    2006    2008    2008    2010    2014   11232 </code></pre>
 </div>
 </div>
 </section>
