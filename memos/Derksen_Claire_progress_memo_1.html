@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Claire Derksen">
-<meta name="dcterms.date" content="2024-01-30">
+<meta name="dcterms.date" content="2024-01-31">
 
 <title>Progress Memo 1</title>
 <style>
@@ -20,6 +20,40 @@ ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
 width: 0.8em;
 margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -3021,7 +3055,7 @@ Data Science 2 with R (STAT 301-2)</p><p></p>
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">January 30, 2024</p>
+      <p class="date">January 31, 2024</p>
     </div>
   </div>
   
@@ -3054,11 +3088,705 @@ Github Repo Link
 </section>
 <section id="data-quality-complexity-check" class="level2">
 <h2 class="anchored" data-anchor-id="data-quality-complexity-check">Data quality &amp; complexity check</h2>
-<p>There are 2 files I’ll be using containing data on each of the tracks. There are 52 variables in <code>tracks.csv</code> and 747 in <code>echonest.csv</code> (many of which are time stamps of things like beat/tempo). One potential data issue is considering how to input genres since some tracks are multiple genres. I may have to convert to lists or perhaps start with them as many boolean variables. Many variables are/can be transformed into numerics such as tempo or danceability. Genre is currently in characters however I will probably convert it to a series of booleans.</p>
+<p>There are 2 files I’ll be using containing data on each of the tracks. There are 53 variables in <code>tracks.csv</code> and 747 in <code>echonest.csv</code> (many of which are time stamps of things like beat/tempo). I only kept the tracks with numeric track ids so that I could match the data from the two files which left me with 83877 observations. For some reason the original file has many observations that just have song lyrics in the track id column so I filtered those out. One potential data issue is considering how to input genres since some tracks are multiple genres. I may have to convert to lists or perhaps start with them as many boolean variables. Many variables are/can be transformed into numerics such as tempo or danceability. Genre is currently in characters however I will probably convert it to a series of booleans.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_csv</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/fma_metadata/tracks.csv&quot;</span>), </span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">skip =</span> <span class="dv">2</span>, </span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">col_select =</span> track_id<span class="sc">:</span>track_title,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">n_max =</span> <span class="dv">106574</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">track_id =</span> <span class="fu">as.numeric</span>(track_id)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(track_id)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<colgroup>
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 1%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 1%">
+<col style="width: 0%">
+<col style="width: 2%">
+<col style="width: 41%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 5%">
+<col style="width: 0%">
+<col style="width: 8%">
+<col style="width: 7%">
+<col style="width: 1%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 3%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+<col style="width: 0%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">track_id</th>
+<th style="text-align: left;">album_comments</th>
+<th style="text-align: left;">album_date_created</th>
+<th style="text-align: left;">album_date_released</th>
+<th style="text-align: left;">album_engineer</th>
+<th style="text-align: left;">album_favorites</th>
+<th style="text-align: left;">album_id</th>
+<th style="text-align: left;">album_information</th>
+<th style="text-align: left;">album_listens</th>
+<th style="text-align: left;">album_producer</th>
+<th style="text-align: left;">album_tags</th>
+<th style="text-align: left;">album_title</th>
+<th style="text-align: left;">album_tracks</th>
+<th style="text-align: left;">album_type</th>
+<th style="text-align: left;">artist_active_year_begin</th>
+<th style="text-align: left;">artist_active_year_end</th>
+<th style="text-align: left;">artist_associated_labels</th>
+<th style="text-align: left;">artist_bio</th>
+<th style="text-align: left;">artist_comments</th>
+<th style="text-align: left;">artist_date_created</th>
+<th style="text-align: left;">artist_favorites</th>
+<th style="text-align: left;">artist_id</th>
+<th style="text-align: left;">artist_latitude</th>
+<th style="text-align: left;">artist_location</th>
+<th style="text-align: left;">artist_longitude</th>
+<th style="text-align: left;">artist_members</th>
+<th style="text-align: left;">artist_name</th>
+<th style="text-align: left;">artist_related_projects</th>
+<th style="text-align: left;">artist_tags</th>
+<th style="text-align: left;">artist_website</th>
+<th style="text-align: left;">artist_wikipedia_page</th>
+<th style="text-align: left;">set_split</th>
+<th style="text-align: left;">set_subset</th>
+<th style="text-align: left;">track_bit_rate</th>
+<th style="text-align: left;">track_comments</th>
+<th style="text-align: left;">track_composer</th>
+<th style="text-align: left;">track_date_created</th>
+<th style="text-align: left;">track_date_recorded</th>
+<th style="text-align: left;">track_duration</th>
+<th style="text-align: left;">track_favorites</th>
+<th style="text-align: left;">track_genre_top</th>
+<th style="text-align: left;">track_genres</th>
+<th style="text-align: left;">track_genres_all</th>
+<th style="text-align: left;">track_information</th>
+<th style="text-align: left;">track_interest</th>
+<th style="text-align: left;">track_language_code</th>
+<th style="text-align: left;">track_license</th>
+<th style="text-align: left;">track_listens</th>
+<th style="text-align: left;">track_lyricist</th>
+<th style="text-align: right;">track_number</th>
+<th style="text-align: left;">track_publisher</th>
+<th style="text-align: left;">track_tags</th>
+<th style="text-align: left;">track_title</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">11/26/2008 1:44</td>
+<td style="text-align: left;">1/5/2009 0:00</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">6073</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">AWOL - A Way Of Life</td>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">Album</td>
+<td style="text-align: left;">1/1/2006 0:00</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">11/26/2008 1:42</td>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">40.0583238</td>
+<td style="text-align: left;">New Jersey</td>
+<td style="text-align: left;">-74.4056612</td>
+<td style="text-align: left;">Sajje Morocco,Brownbum,ZawidaGod,Custodian of Records,Zooberelli the Don,F.A.H,MadSicka,Damien Omenicci..and a van load more…</td>
+<td style="text-align: left;">AWOL</td>
+<td style="text-align: left;">The list of past projects is 2 long but every1 and every style from Tabby Bonet 2 M.O.P..Azillion Records Flagship trackmaster DJ BrownBum is a beat Wizard…..A-2-Z..illion….(right now working with JerseyBlock Ent)</td>
+<td style="text-align: left;">[‘awol’]</td>
+<td style="text-align: left;">http://www.AzillionRecords.blogspot.com</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">training</td>
+<td style="text-align: left;">small</td>
+<td style="text-align: left;">256000</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">11/26/2008 1:48</td>
+<td style="text-align: left;">11/26/2008 0:00</td>
+<td style="text-align: left;">168</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Hip-Hop</td>
+<td style="text-align: left;">[21]</td>
+<td style="text-align: left;">[21]</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">4656</td>
+<td style="text-align: left;">en</td>
+<td style="text-align: left;">Attribution-NonCommercial-ShareAlike 3.0 International</td>
+<td style="text-align: left;">1293</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">Food</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">11/26/2008 1:44</td>
+<td style="text-align: left;">1/5/2009 0:00</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">6073</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">AWOL - A Way Of Life</td>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">Album</td>
+<td style="text-align: left;">1/1/2006 0:00</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">11/26/2008 1:42</td>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">40.0583238</td>
+<td style="text-align: left;">New Jersey</td>
+<td style="text-align: left;">-74.4056612</td>
+<td style="text-align: left;">Sajje Morocco,Brownbum,ZawidaGod,Custodian of Records,Zooberelli the Don,F.A.H,MadSicka,Damien Omenicci..and a van load more…</td>
+<td style="text-align: left;">AWOL</td>
+<td style="text-align: left;">The list of past projects is 2 long but every1 and every style from Tabby Bonet 2 M.O.P..Azillion Records Flagship trackmaster DJ BrownBum is a beat Wizard…..A-2-Z..illion….(right now working with JerseyBlock Ent)</td>
+<td style="text-align: left;">[‘awol’]</td>
+<td style="text-align: left;">http://www.AzillionRecords.blogspot.com</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">training</td>
+<td style="text-align: left;">medium</td>
+<td style="text-align: left;">256000</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">11/26/2008 1:48</td>
+<td style="text-align: left;">11/26/2008 0:00</td>
+<td style="text-align: left;">237</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Hip-Hop</td>
+<td style="text-align: left;">[21]</td>
+<td style="text-align: left;">[21]</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">1470</td>
+<td style="text-align: left;">en</td>
+<td style="text-align: left;">Attribution-NonCommercial-ShareAlike 3.0 International</td>
+<td style="text-align: left;">514</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">Electric Ave</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">11/26/2008 1:44</td>
+<td style="text-align: left;">1/5/2009 0:00</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">6073</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">AWOL - A Way Of Life</td>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">Album</td>
+<td style="text-align: left;">1/1/2006 0:00</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">11/26/2008 1:42</td>
+<td style="text-align: left;">9</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">40.0583238</td>
+<td style="text-align: left;">New Jersey</td>
+<td style="text-align: left;">-74.4056612</td>
+<td style="text-align: left;">Sajje Morocco,Brownbum,ZawidaGod,Custodian of Records,Zooberelli the Don,F.A.H,MadSicka,Damien Omenicci..and a van load more…</td>
+<td style="text-align: left;">AWOL</td>
+<td style="text-align: left;">The list of past projects is 2 long but every1 and every style from Tabby Bonet 2 M.O.P..Azillion Records Flagship trackmaster DJ BrownBum is a beat Wizard…..A-2-Z..illion….(right now working with JerseyBlock Ent)</td>
+<td style="text-align: left;">[‘awol’]</td>
+<td style="text-align: left;">http://www.AzillionRecords.blogspot.com</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">training</td>
+<td style="text-align: left;">small</td>
+<td style="text-align: left;">256000</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">11/26/2008 1:48</td>
+<td style="text-align: left;">11/26/2008 0:00</td>
+<td style="text-align: left;">206</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">Hip-Hop</td>
+<td style="text-align: left;">[21]</td>
+<td style="text-align: left;">[21]</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">1933</td>
+<td style="text-align: left;">en</td>
+<td style="text-align: left;">Attribution-NonCommercial-ShareAlike 3.0 International</td>
+<td style="text-align: left;">1151</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">This World</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">11/26/2008 1:45</td>
+<td style="text-align: left;">2/6/2008 0:00</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">47632</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">Constant Hitmaker</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Album</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">Mexican Summer, Richie Records, Woodsist, Skulltones</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">11/26/2008 1:42</td>
+<td style="text-align: left;">74</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">Kurt Vile, the Violators</td>
+<td style="text-align: left;">Kurt Vile</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[‘philly’, ‘kurt vile’]</td>
+<td style="text-align: left;">http://kurtvile.com</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">training</td>
+<td style="text-align: left;">small</td>
+<td style="text-align: left;">192000</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">Kurt Vile</td>
+<td style="text-align: left;">11/25/2008 17:49</td>
+<td style="text-align: left;">11/26/2008 0:00</td>
+<td style="text-align: left;">161</td>
+<td style="text-align: left;">178</td>
+<td style="text-align: left;">Pop</td>
+<td style="text-align: left;">[10]</td>
+<td style="text-align: left;">[10]</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">54881</td>
+<td style="text-align: left;">en</td>
+<td style="text-align: left;">Attribution-NonCommercial-NoDerivatives (aka Music Sharing) 3.0 International</td>
+<td style="text-align: left;">50135</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">Freeway</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">20</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">11/26/2008 1:45</td>
+<td style="text-align: left;">1/6/2009 0:00</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">2710</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">Niris</td>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;">Album</td>
+<td style="text-align: left;">1/1/1990 0:00</td>
+<td style="text-align: left;">1/1/2011 0:00</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">11/26/2008 1:42</td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">51.895927</td>
+<td style="text-align: left;">Colchester England</td>
+<td style="text-align: left;">0.891874</td>
+<td style="text-align: left;">Nicky Cook</td>
+<td style="text-align: left;">Nicky Cook</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[‘instrumentals’, ‘experimental pop’, ‘post punk’, ‘experimental rock’, ‘soundtracks’, ‘lo fi’, ‘nicky’, ‘impro’, ‘cook’, ‘nicky andrews’, ‘ukelele’, ‘nicky cook’, ‘singer songwriter’, ‘tabla’]</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">training</td>
+<td style="text-align: left;">large</td>
+<td style="text-align: left;">256000</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">11/26/2008 1:48</td>
+<td style="text-align: left;">1/1/2008 0:00</td>
+<td style="text-align: left;">311</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[76, 103]</td>
+<td style="text-align: left;">[17, 10, 76, 103]</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">978</td>
+<td style="text-align: left;">en</td>
+<td style="text-align: left;">Attribution-NonCommercial-NoDerivatives (aka Music Sharing) 3.0 International</td>
+<td style="text-align: left;">361</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">[]</td>
+<td style="text-align: left;">Spiritual Level</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_csv</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/fma_metadata/echonest.csv&quot;</span>), </span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">skip =</span> <span class="dv">2</span>, </span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">col_select =</span> track_id<span class="sc">:</span>song_hotttnesss) <span class="sc">%&gt;%</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<colgroup>
+<col style="width: 2%">
+<col style="width: 3%">
+<col style="width: 3%">
+<col style="width: 2%">
+<col style="width: 4%">
+<col style="width: 2%">
+<col style="width: 2%">
+<col style="width: 1%">
+<col style="width: 2%">
+<col style="width: 2%">
+<col style="width: 4%">
+<col style="width: 3%">
+<col style="width: 5%">
+<col style="width: 4%">
+<col style="width: 2%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 4%">
+<col style="width: 3%">
+<col style="width: 3%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">track_id</th>
+<th style="text-align: right;">acousticness</th>
+<th style="text-align: right;">danceability</th>
+<th style="text-align: right;">energy</th>
+<th style="text-align: right;">instrumentalness</th>
+<th style="text-align: right;">liveness</th>
+<th style="text-align: right;">speechiness</th>
+<th style="text-align: right;">tempo</th>
+<th style="text-align: right;">valence</th>
+<th style="text-align: left;">album_date</th>
+<th style="text-align: left;">album_name</th>
+<th style="text-align: right;">artist_latitude</th>
+<th style="text-align: left;">artist_location</th>
+<th style="text-align: right;">artist_longitude</th>
+<th style="text-align: left;">artist_name</th>
+<th style="text-align: left;">release</th>
+<th style="text-align: right;">artist_discovery_rank</th>
+<th style="text-align: right;">artist_familiarity_rank</th>
+<th style="text-align: right;">artist_hotttnesss_rank</th>
+<th style="text-align: right;">song_currency_rank</th>
+<th style="text-align: right;">song_hotttnesss_rank</th>
+<th style="text-align: right;">artist_discovery</th>
+<th style="text-align: right;">artist_familiarity</th>
+<th style="text-align: right;">artist_hotttnesss</th>
+<th style="text-align: right;">song_currency</th>
+<th style="text-align: right;">song_hotttnesss</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.4166752</td>
+<td style="text-align: right;">0.6758940</td>
+<td style="text-align: right;">0.6344763</td>
+<td style="text-align: right;">0.0106281</td>
+<td style="text-align: right;">0.1776466</td>
+<td style="text-align: right;">0.1593101</td>
+<td style="text-align: right;">165.922</td>
+<td style="text-align: right;">0.5766610</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">32.6783</td>
+<td style="text-align: left;">Georgia, US</td>
+<td style="text-align: right;">-83.2230</td>
+<td style="text-align: left;">AWOL</td>
+<td style="text-align: left;">AWOL - A Way Of Life</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0.3889899</td>
+<td style="text-align: right;">0.386740</td>
+<td style="text-align: right;">0.406370</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.000000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.3744078</td>
+<td style="text-align: right;">0.5286431</td>
+<td style="text-align: right;">0.8174611</td>
+<td style="text-align: right;">0.0018511</td>
+<td style="text-align: right;">0.1058799</td>
+<td style="text-align: right;">0.4618181</td>
+<td style="text-align: right;">126.957</td>
+<td style="text-align: right;">0.2692402</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">32.6783</td>
+<td style="text-align: left;">Georgia, US</td>
+<td style="text-align: right;">-83.2230</td>
+<td style="text-align: left;">AWOL</td>
+<td style="text-align: left;">AWOL - A Way Of Life</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0.3889899</td>
+<td style="text-align: right;">0.386740</td>
+<td style="text-align: right;">0.406370</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.000000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.0435669</td>
+<td style="text-align: right;">0.7455659</td>
+<td style="text-align: right;">0.7014700</td>
+<td style="text-align: right;">0.0006968</td>
+<td style="text-align: right;">0.3731433</td>
+<td style="text-align: right;">0.1245953</td>
+<td style="text-align: right;">100.260</td>
+<td style="text-align: right;">0.6216612</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">32.6783</td>
+<td style="text-align: left;">Georgia, US</td>
+<td style="text-align: right;">-83.2230</td>
+<td style="text-align: left;">AWOL</td>
+<td style="text-align: left;">AWOL - A Way Of Life</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0.3889899</td>
+<td style="text-align: right;">0.386740</td>
+<td style="text-align: right;">0.406370</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.000000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.9516700</td>
+<td style="text-align: right;">0.6581787</td>
+<td style="text-align: right;">0.9245252</td>
+<td style="text-align: right;">0.9654270</td>
+<td style="text-align: right;">0.1154739</td>
+<td style="text-align: right;">0.0329852</td>
+<td style="text-align: right;">111.562</td>
+<td style="text-align: right;">0.9635899</td>
+<td style="text-align: left;">3/11/2008</td>
+<td style="text-align: left;">Constant Hitmaker</td>
+<td style="text-align: right;">39.9523</td>
+<td style="text-align: left;">Philadelphia, PA, US</td>
+<td style="text-align: right;">-75.1624</td>
+<td style="text-align: left;">Kurt Vile</td>
+<td style="text-align: left;">Constant Hitmaker</td>
+<td style="text-align: right;">2635</td>
+<td style="text-align: right;">2544</td>
+<td style="text-align: right;">397</td>
+<td style="text-align: right;">115691</td>
+<td style="text-align: right;">67609</td>
+<td style="text-align: right;">0.5573390</td>
+<td style="text-align: right;">0.614272</td>
+<td style="text-align: right;">0.798387</td>
+<td style="text-align: right;">0.005158</td>
+<td style="text-align: right;">0.354516</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">134</td>
+<td style="text-align: right;">0.4522173</td>
+<td style="text-align: right;">0.5132380</td>
+<td style="text-align: right;">0.5604099</td>
+<td style="text-align: right;">0.0194427</td>
+<td style="text-align: right;">0.0965667</td>
+<td style="text-align: right;">0.5255194</td>
+<td style="text-align: right;">114.290</td>
+<td style="text-align: right;">0.8940723</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">32.6783</td>
+<td style="text-align: left;">Georgia, US</td>
+<td style="text-align: right;">-83.2230</td>
+<td style="text-align: left;">AWOL</td>
+<td style="text-align: left;">AWOL - A Way Of Life</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0.3889899</td>
+<td style="text-align: right;">0.386740</td>
+<td style="text-align: right;">0.406370</td>
+<td style="text-align: right;">0.000000</td>
+<td style="text-align: right;">0.000000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 </section>
 <section id="target-variable-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="target-variable-analysis">Target variable analysis</h2>
 <p>A univariate analysis of the target variable. Identify and discuss potential issues (symmetry/unbalanced/skewness &amp; missingness) and discuss potential solutions such as transformations.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_rds</span>(<span class="fu">here</span>(<span class="st">&quot;data/raw/tracks.rds&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">album_date_released =</span> <span class="fu">mdy_hm</span>(album_date_released),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">album_year =</span> <span class="fu">year</span>(album_date_released))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 83,877 × 54
+   track_id album_comments album_date_created album_date_released album_engineer
+      &lt;dbl&gt; &lt;chr&gt;          &lt;chr&gt;              &lt;dttm&gt;              &lt;chr&gt;         
+ 1        2 0              11/26/2008 1:44    2009-01-05 00:00:00 &lt;NA&gt;          
+ 2        3 0              11/26/2008 1:44    2009-01-05 00:00:00 &lt;NA&gt;          
+ 3        5 0              11/26/2008 1:44    2009-01-05 00:00:00 &lt;NA&gt;          
+ 4       10 0              11/26/2008 1:45    2008-02-06 00:00:00 &lt;NA&gt;          
+ 5       20 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
+ 6       26 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
+ 7       30 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
+ 8       46 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
+ 9       48 0              11/26/2008 1:45    2009-01-06 00:00:00 &lt;NA&gt;          
+10      134 0              11/26/2008 1:44    2009-01-05 00:00:00 &lt;NA&gt;          
+# ℹ 83,867 more rows
+# ℹ 49 more variables: album_favorites &lt;chr&gt;, album_id &lt;chr&gt;,
+#   album_information &lt;chr&gt;, album_listens &lt;chr&gt;, album_producer &lt;chr&gt;,
+#   album_tags &lt;chr&gt;, album_title &lt;chr&gt;, album_tracks &lt;chr&gt;, album_type &lt;chr&gt;,
+#   artist_active_year_begin &lt;chr&gt;, artist_active_year_end &lt;chr&gt;,
+#   artist_associated_labels &lt;chr&gt;, artist_bio &lt;chr&gt;, artist_comments &lt;chr&gt;,
+#   artist_date_created &lt;chr&gt;, artist_favorites &lt;chr&gt;, artist_id &lt;chr&gt;, …</code></pre>
+</div>
+</div>
 </section>
 
 

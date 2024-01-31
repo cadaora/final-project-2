@@ -20,6 +20,13 @@ reference-location: margin
 citation-location: margin
 ---
 
+```{r}
+#| label: load_pkgs
+
+library(tidyverse)
+library(here)
+library(knitr)
+```
 
 ::: {.callout-tip icon=false}
 
@@ -43,7 +50,36 @@ My goal is to predict what year a song was released based on different aspects o
 
 ## Data quality & complexity check
 
-There are 2 files I'll be using containing data on each of the tracks. There are 52 variables in `tracks.csv` and 747 in `echonest.csv` (many of which are time stamps of things like beat/tempo). One potential data issue is considering how to input genres since some tracks are multiple genres. I may have to convert to lists or perhaps start with them as many boolean variables. Many variables are/can be transformed into numerics such as tempo or danceability. Genre is currently in characters however I will probably convert it to a series of booleans.
+There are 2 files I'll be using containing data on each of the tracks. There are 53 variables in `tracks.csv` and 747 in `echonest.csv` (many of which are time stamps of things like beat/tempo). I only kept the tracks with numeric track ids so that I could match the data from the two files which left me with 83877 observations. For some reason the original file has many observations that just have song lyrics in the track id column so I filtered those out.
+One potential data issue is considering how to input genres since some tracks are multiple genres. I may have to convert to lists or perhaps start with them as many boolean variables. Many variables are/can be transformed into numerics such as tempo or danceability. Genre is currently in characters however I will probably convert it to a series of booleans.
+```{r}
+#| label: show data can be read
+#| echo: true
+
+read_csv(here("data/raw/fma_metadata/tracks.csv"), 
+                   skip = 2, 
+                   col_select = track_id:track_title,
+                   n_max = 106574) %>%
+  mutate(track_id = as.numeric(track_id)) %>%
+  filter(!is.na(track_id)) %>%
+  slice_head(n = 5) %>%
+  kable()
+
+read_csv(here("data/raw/fma_metadata/echonest.csv"), 
+                     skip = 2, 
+                     col_select = track_id:song_hotttnesss) %>%
+  slice_head(n = 5) %>%
+  kable()
+```
 
 ## Target variable analysis
 A univariate analysis of the target variable. Identify and discuss potential issues (symmetry/unbalanced/skewness & missingness) and discuss potential solutions such as transformations. 
+```{r}
+#| label: read tracks and echonest
+#| echo: true
+read_rds(here("data/raw/tracks.rds")) %>%
+  mutate(album_date_released = mdy_hm(album_date_released),
+         album_year = year(album_date_released))
+
+
+```
