@@ -27,8 +27,10 @@ library(tidyverse)
 library(here)
 library(knitr)
 library(naniar)
+library(here)
 
-
+#load data
+songs <- read_rds(here("data/songs.rds"))
 ```
 
 ::: {.callout-tip icon=false}
@@ -46,7 +48,14 @@ library(naniar)
 
 ### Variables
 
-My target variable is album_year. The predictor variables taken from the set are track_durations, track_genres, acousticness, danceability, energy, instrumentalness, liveness, speechiness, tempo, and valence.
+My target variable is album_year. The 11 predictor variables taken from the set are track_durations, track_genre_top, album_type, acousticness, danceability, energy, instrumentalness, liveness, speechiness, tempo, and valence. I added variables for the character length of the track title, album title, and artist name.
 
 #### Genres
+Many observations were missing a top genre because they were a mix of different genres. I decided to keep these as NA and impute them later. The NA value would act as a signifier that the song is multigenre which could be useful information.
+
+```{r, include=FALSE, cache=FALSE}
+read_chunk(here('0b_quality_analysis.R'))
+```
+```{r,after-missing}
+```
 

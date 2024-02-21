@@ -7,6 +7,18 @@ library(here)
 library(knitr)
 library(naniar)
 
+#bad words :(
+badwords <- c(" ass ", "asshole", "bastard", "bitch",
+              "crap", "cock", "cunt", "damn", "dick",
+              "fuck", "hell", "piss", "pussy", "shit",
+              "whore")
+#get top genres
+genres <- read_csv("data/raw/genres.csv") %>%
+  mutate(top_level = as.character(top_level),
+         genre_id = as.character(genre_id))
+  
+genre_key <- setNames(genres$top_level, genres$genre_id)
+
 #extract data
 tracks <- read_csv("data/raw/tracks.csv", 
                    skip = 2, 
@@ -22,7 +34,7 @@ echonest <- read_csv("data/raw/echonest.csv",
   mutate(track_id = as.numeric(track_id)) %>%
   filter(!is.na(track_id))
 
-genres <- read_csv("data/raw/genres.csv")
+
 
 #raw data missingness
 tracks %>%
@@ -41,12 +53,13 @@ songs <- tracks %>%
              suffix = c("", ".y"),) %>%
   mutate(album_date_released = mdy_hm(album_date_released),
          album_year = year(album_date_released)) %>%
-  select(track_id,
+  select(track_genre_top,
          track_title,
+         album_title,
+         album_type,
          artist_name,
          album_year, 
          track_duration, 
-         track_genres, 
          track_duration,
          acousticness,
          danceability,
@@ -56,6 +69,17 @@ songs <- tracks %>%
          speechiness,
          tempo,
          valence) %>%
-  filter(!is.na(album_year))
+  filter(!is.na(album_year)) %>%
+  mutate(track_genre_top = str_replace_all(str_remove_all(track_genre_top, "[\\[\\]]"), genre_key),
+         track_genre_top = factor(track_genre_top),
+         album_type = factor(album_type),
+         track_char = str_length(track_title),
+         album_char = str_length(album_title),
+         artist_char = str_length(artist_name),
+         track_swear = any(badwords %in% track_title)) %>%
+  select( -album_title, -artist_name)
 
+songs %>%
+  group_by(track_swear) %>%
+  summarize( count)
 write_rds(songs, "data/songs.rds")

@@ -3048,9 +3048,100 @@ Github Repo Link
 <h2 class="anchored" data-anchor-id="progress">Progress</h2>
 <section id="variables" class="level3">
 <h3 class="anchored" data-anchor-id="variables">Variables</h3>
-<p>My target variable is album_year. The predictor variables taken from the set are track_durations, track_genres, acousticness, danceability, energy, instrumentalness, liveness, speechiness, tempo, and valence.</p>
+<p>My target variable is album_year. The predictor variables taken from the set are track_durations, track_genre_top, acousticness, danceability, energy, instrumentalness, liveness, speechiness, tempo, and valence.</p>
 <section id="genres" class="level4">
 <h4 class="anchored" data-anchor-id="genres">Genres</h4>
+<p>Many observations were missing a top genre because they were a mix of different genres. I decided to keep these as NA and impute them later. The NA value would act as a signifier that the song is multigenre which could be useful information.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">variable</th>
+<th style="text-align: right;">n_miss</th>
+<th style="text-align: right;">pct_miss</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">track_genre_top</td>
+<td style="text-align: right;">2704</td>
+<td style="text-align: right;">29.12224</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">track_id</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">track_title</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">artist_name</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">album_year</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">track_duration</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">track_genres</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">acousticness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">danceability</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">energy</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">instrumentalness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">liveness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">speechiness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tempo</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">valence</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 </section>
 </section>
 </section>
