@@ -48,7 +48,7 @@ songs <- read_rds(here("data/songs.rds"))
 
 ### Variables
 
-My target variable is album_year. The 11 predictor variables taken from the set are track_durations, track_genre_top, album_type, acousticness, danceability, energy, instrumentalness, liveness, speechiness, tempo, and valence. I added variables for the character length of the track title, album title, and artist name.
+My target variable is album_year. The 11 predictor variables taken from the set are track_durations, track_genre_top, album_type, acousticness, danceability, energy, instrumentalness, liveness, speechiness, tempo, and valence. I added variables for the character length of the track title, album title, and artist name. I also made a variable for whether the track title contained a number.
 
 #### Genres
 Many observations were missing a top genre because they were a mix of different genres. I decided to keep these as NA and impute them later. The NA value would act as a signifier that the song is multigenre which could be useful information.

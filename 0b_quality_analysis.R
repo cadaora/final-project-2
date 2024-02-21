@@ -26,3 +26,12 @@ songs %>%
   miss_var_summary() %>%
   kable()
 
+## target variables distribution
+histogram <- function(df, var) {
+  ggplot(df, aes(x = var)) + geom_histogram()  
+}
+
+songs %>%
+  select(where(is.numeric)) %>%
+
+  

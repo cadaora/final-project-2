@@ -7,11 +7,9 @@ library(here)
 library(knitr)
 library(naniar)
 
-#bad words :(
-badwords <- c(" ass ", "asshole", "bastard", "bitch",
-              "crap", "cock", "cunt", "damn", "dick",
-              "fuck", "hell", "piss", "pussy", "shit",
-              "whore")
+# numbers
+numbers <- as.character(0:9)
+
 #get top genres
 genres <- read_csv("data/raw/genres.csv") %>%
   mutate(top_level = as.character(top_level),
@@ -48,6 +46,10 @@ echonest %>%
   kable()
 
 #join datasets, convert to year, add new variables
+inswears <- function(x) {
+  any(x %in% badwords)
+}
+
 songs <- tracks %>%
   right_join(echonest, by = join_by(track_id),
              suffix = c("", ".y"),) %>%
@@ -76,10 +78,7 @@ songs <- tracks %>%
          track_char = str_length(track_title),
          album_char = str_length(album_title),
          artist_char = str_length(artist_name),
-         track_swear = any(badwords %in% track_title)) %>%
-  select( -album_title, -artist_name)
+         track_title_number = grepl(paste(numbers, collapse = "|"), track_title)) %>%
+  select(-track_title, -album_title, -artist_name)
 
-songs %>%
-  group_by(track_swear) %>%
-  summarize( count)
 write_rds(songs, "data/songs.rds")
