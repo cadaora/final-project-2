@@ -28,7 +28,7 @@ library(here)
 library(knitr)
 library(naniar)
 library(here)
-
+library(splines)
 #load data
 songs <- read_rds(here("data/songs.rds"))
 ```
@@ -58,11 +58,8 @@ read_chunk(here('0b_quality_analysis.R'))
 ```{r,after-missing}
 ```
 
-I started with looking at the spread of the numeric variables. I decided to use splines for variables that didn't follow a typical unimodal distribution. These were accousticness, album_char, energy, instrumentalness, tempo, and valence. Looking at the factor values, both album_type and track_genre_top will need to be imputed because they contain NA values.
-
-#### Genres
-Many observations were missing a top genre because they were a mix of different genres. I decided to keep these as NA and impute them later. The NA value would act as a signifier that the song is multigenre which could be useful information.
+I started with looking at the spread of the numeric variables. I used splines to see if any could benefit from using step_ns(). I limited the y axis to better see the fit so 108 tracks from before 1950 were excluded. None of the variables seemed to fit the spline better than the linear model. Looking at the factor values, both album_type and track_genre_top will need to be either imputed or altered because they contain NA values. I removed observations that were missing a top genre and were single genre then created a new top genre class, "multi". 
 
 ### Analysis Plan
 
-For my models I am using null, linear, ridge, lasso, random forest, K nearest neighbors. 
+For my models I am using null, linear, ridge, lasso, random forest, and K nearest neighbors. I will use r mean squared error (RMSE) to assess model performance. Since we are imputing we will need different recipes for the linear based models and knn (step_impute_knn vs step_impute_mode). I may later decide to use interaction terms, if I do that then I would need a different recipe without the interaction terms for the random forest model. For resampling, I'll use V-fold cross-validation with stratified sampling.

@@ -45,6 +45,12 @@ echonest %>%
   miss_var_summary() %>%
   kable()
 
+#tracks ensure that all NA track_genre_top are multigenre
+
+tracks <- tracks %>%
+  mutate(multi = grepl(",", track_genres)) %>%
+  filter((is.na(track_genre_top) & multi == TRUE)| !is.na(track_genre_top))
+
 #join datasets, convert to year, add new variables
 
 
@@ -71,6 +77,7 @@ songs <- tracks %>%
          valence) %>%
   filter(!is.na(album_year)) %>%
   mutate(track_genre_top = str_replace_all(str_remove_all(track_genre_top, "[\\[\\]]"), genre_key),
+         track_genre_top = ifelse(is.na(track_genre_top), "Multi", track_genre_top),
          track_genre_top = factor(track_genre_top),
          track_duration = as.numeric(track_duration),
          album_type = factor(album_type),

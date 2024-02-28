@@ -5,6 +5,7 @@
 library(tidyverse)
 library(naniar)
 library(knitr)
+library(splines)
 #load songs data
 
 songs <- read_rds("data/songs.rds")
@@ -13,7 +14,7 @@ songs <- read_rds("data/songs.rds")
 
 songs %>%
   ggplot(aes(x = album_year)) +
-  geom_density +
+  geom_density() +
   xlim(c(1980,2020)) +
   labs(title = "Tracks by album year",
        x = "Album Year") +
@@ -37,13 +38,22 @@ factors <- songs %>%
   select(!where(is.numeric))
 
 df1 <- numerics %>%
-  gather(key="var", value = "value")
+  gather(-album_year, key="var", value = "value")
 
 df2 <- factors %>%
   gather(key="var", value = "value")
 
-ggplot(df1, aes(x = value)) +
-  geom_density() +
+ggplot(df1, aes(y = album_year, x = value)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm",
+              se = FALSE) +
+  geom_smooth(
+    method = "lm",
+    formula = y ~ ns(x, df = 5),
+    se = FALSE,
+    color = "red"
+  ) +
+  ylim(c(1950,2015)) +
   facet_wrap(~var, scales = "free") +
   theme_bw()
 
@@ -52,3 +62,4 @@ ggplot(df2, aes(x = value)) +
   facet_wrap(~var, scales = "free", ncol = 1) +
   theme_bw() +
   scale_x_discrete(guide = guide_axis(n.dodge=2))
+
