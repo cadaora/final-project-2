@@ -18,8 +18,10 @@ song_rec1 <- recipe(album_year ~ .,
                   data = song_train) %>%
   step_impute_mode(album_type) %>%
   step_normalize(all_numeric_predictors()) %>%
-  step_nzv(all_predictors()) %>%
-  step_dummy(all_nominal_predictors(), one_hot = TRUE)
+  step_dummy(all_nominal_predictors(), one_hot = TRUE) %>%
+  #avoid estimate is constant
+  step_lincomb(all_numeric_predictors()) %>%
+  step_nzv(all_predictors())
 
 # check recipe
 song_rec1 %>%
@@ -34,7 +36,8 @@ song_rec2 <- recipe(album_year ~ .,
   step_impute_knn(album_type) %>%
   step_normalize(all_numeric_predictors()) %>%
   step_nzv(all_predictors()) %>%
-  step_dummy(all_nominal_predictors(), one_hot = TRUE)
+  step_dummy(all_nominal_predictors(), one_hot = TRUE) %>%
+  step_lincomb(all_numeric_predictors())
 
 # check recipe
 song_rec2 %>%

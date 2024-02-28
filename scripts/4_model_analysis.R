@@ -11,8 +11,9 @@ tidymodels_prefer()
 
 #load fits
 load(here("results/null_fit.rda"))
+load(here("results/lm_fit.rda"))
 
-#eval rmse
+##----eval-rmse----
 rmsecomp <- function(mod, name){
   show_best(
     mod,
@@ -23,5 +24,6 @@ rmsecomp <- function(mod, name){
     select(model, mean, std_err, n)
 }
 
-bind_rows(rmsecomp(null_fit, "null")) %>%
+bind_rows(rmsecomp(null_fit, "null"),
+          rmsecomp(lm_fit, "lm")) %>%
   kable()

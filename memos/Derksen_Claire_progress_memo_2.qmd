@@ -24,6 +24,7 @@ citation-location: margin
 #| label: load_pkgs
 #load packages
 library(tidyverse)
+library(tidymodels)
 library(here)
 library(knitr)
 library(naniar)
@@ -31,6 +32,10 @@ library(here)
 library(splines)
 #load data
 songs <- read_rds(here("data/songs.rds"))
+
+#load fits
+load(here("results/null_fit.rda"))
+load(here("results/lm_fit.rda"))
 ```
 
 ::: {.callout-tip icon=false}
@@ -53,7 +58,7 @@ My target variable is album_year. The 11 predictor variables taken from the set 
 
 #### Quality Analysis
 ```{r, include=FALSE, cache=FALSE}
-read_chunk(here('0b_quality_analysis.R'))
+read_chunk(here('scripts/0b_quality_analysis.R'))
 ```
 ```{r,after-missing}
 ```
@@ -62,4 +67,14 @@ I started with looking at the spread of the numeric variables. I used splines to
 
 ### Analysis Plan
 
-For my models I am using null, linear, ridge, lasso, random forest, and K nearest neighbors. I will use r mean squared error (RMSE) to assess model performance. Since we are imputing we will need different recipes for the linear based models and knn (step_impute_knn vs step_impute_mode). I may later decide to use interaction terms, if I do that then I would need a different recipe without the interaction terms for the random forest model. For resampling, I'll use V-fold cross-validation with stratified sampling.
+For my models I am using null, linear, ridge, lasso, random forest, and K nearest neighbors. I will use r mean squared error (RMSE) to assess model performance. Since we are imputing we will need different recipes for the linear based models and knn (step_impute_knn vs step_impute_mode). I may later decide to use interaction terms, if I do that then I would need a different recipe without the interaction terms for the random forest model. For resampling, I'll use V-fold cross-validation with stratified sampling with 10 folds and 5 repeats.
+
+```{r, include=FALSE, cache=FALSE}
+read_chunk(here('scripts/4_model_analysis.R'))
+```
+```{r,eval-rmse}
+```
+## Plans
+
+I plan on fitting the other two linear-based models, ridge and lasso. After that I will tune the knn and rf models then compare all 6 models by rmse. Once I have picked a model I will evaluate it using the testing dataset.
+
