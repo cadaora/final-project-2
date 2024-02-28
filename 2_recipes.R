@@ -20,8 +20,7 @@ song_rec1 <- recipe(album_year ~ .,
   step_center(all_numeric_predictors()) %>%
   step_scale(all_numeric_predictors()) %>%
   step_zv(all_predictors()) %>%
-  step_dummy(all_nominal_predictors(), one_hot = TRUE) %>%
-  step_dummy(all_logical_predictors(), one_hot = TRUE)
+  step_dummy(all_nominal_predictors(), one_hot = TRUE)
 
 # check recipe
 song_rec1 %>%
@@ -37,8 +36,7 @@ song_rec2 <- recipe(album_year ~ .,
   step_center(all_numeric_predictors()) %>%
   step_scale(all_numeric_predictors()) %>%
   step_zv(all_predictors()) %>%
-  step_dummy(all_nominal_predictors(), one_hot = TRUE) %>%
-  step_dummy(all_logical_predictors(), one_hot = TRUE)
+  step_dummy(all_nominal_predictors(), one_hot = TRUE)
 
 # check recipe
 song_rec2 %>%

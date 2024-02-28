@@ -78,13 +78,12 @@ songs <- tracks %>%
   filter(!is.na(album_year)) %>%
   mutate(track_genre_top = str_replace_all(str_remove_all(track_genre_top, "[\\[\\]]"), genre_key),
          track_genre_top = factor(ifelse(is.na(track_genre_top), "Multi", track_genre_top)),
-         track_genre_top = factor(track_genre_top),
          track_duration = as.numeric(track_duration),
          album_type = factor(album_type),
          track_char = str_length(track_title),
          album_char = str_length(album_title),
          artist_char = str_length(artist_name),
-         track_title_number = grepl(paste(numbers, collapse = "|"), track_title)) %>%
+         track_title_number = factor(grepl(paste(numbers, collapse = "|"), track_title))) %>%
   select(-track_title, -album_title, -artist_name)
 
 write_rds(songs, "data/songs.rds")
