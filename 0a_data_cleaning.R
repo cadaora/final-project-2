@@ -77,7 +77,7 @@ songs <- tracks %>%
          valence) %>%
   filter(!is.na(album_year)) %>%
   mutate(track_genre_top = str_replace_all(str_remove_all(track_genre_top, "[\\[\\]]"), genre_key),
-         track_genre_top = ifelse(is.na(track_genre_top), "Multi", track_genre_top),
+         track_genre_top = factor(ifelse(is.na(track_genre_top), "Multi", track_genre_top)),
          track_genre_top = factor(track_genre_top),
          track_duration = as.numeric(track_duration),
          album_type = factor(album_type),
