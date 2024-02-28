@@ -3,7 +3,8 @@
 
 ## load packages ----
 library(tidyverse)
-
+library(naniar)
+library(knitr)
 #load songs data
 
 songs <- read_rds("data/songs.rds")
@@ -26,12 +27,28 @@ songs %>%
   miss_var_summary() %>%
   kable()
 
-## target variables distribution
-histogram <- function(df, var) {
-  ggplot(df, aes(x = var)) + geom_histogram()  
-}
+## predictor variables analysis
 
-songs %>%
-  select(where(is.numeric)) %>%
 
-  
+numerics <- songs %>%
+  select(where(is.numeric))
+
+factors <- songs %>%
+  select(!where(is.numeric))
+
+df1 <- numerics %>%
+  gather(key="var", value = "value")
+
+df2 <- factors %>%
+  gather(key="var", value = "value")
+
+ggplot(df1, aes(x = value)) +
+  geom_density() +
+  facet_wrap(~var, scales = "free") +
+  theme_bw()
+
+ggplot(df2, aes(x = value)) +
+  geom_bar() +
+  facet_wrap(~var, scales = "free", ncol = 1) +
+  theme_bw() +
+  scale_x_discrete(guide = guide_axis(n.dodge=2))

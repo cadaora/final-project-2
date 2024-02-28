@@ -46,9 +46,7 @@ echonest %>%
   kable()
 
 #join datasets, convert to year, add new variables
-inswears <- function(x) {
-  any(x %in% badwords)
-}
+
 
 songs <- tracks %>%
   right_join(echonest, by = join_by(track_id),
@@ -74,6 +72,7 @@ songs <- tracks %>%
   filter(!is.na(album_year)) %>%
   mutate(track_genre_top = str_replace_all(str_remove_all(track_genre_top, "[\\[\\]]"), genre_key),
          track_genre_top = factor(track_genre_top),
+         track_duration = as.numeric(track_duration),
          album_type = factor(album_type),
          track_char = str_length(track_title),
          album_char = str_length(album_title),
