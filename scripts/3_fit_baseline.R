@@ -10,7 +10,7 @@ library(here)
 tidymodels_prefer()
 
 #load folds
-kc_folds <-read_rds(here("data/song_folds.rds"))
+song_folds <-read_rds(here("data/song_folds.rds"))
 
 # load pre-processing/feature engineering/recipe
 load(here("results/song_rec1.rda"))
@@ -24,6 +24,7 @@ null_spec <- null_model() %>%
 null_wflow <- workflow() %>%
   add_model(null_spec) %>%
   add_recipe(song_rec1)
+
 # fit model ----
 null_fit <- null_wflow %>%
   fit_resamples(

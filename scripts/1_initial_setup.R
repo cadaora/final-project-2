@@ -16,7 +16,7 @@ songs <- read_rds("data/songs.rds")
 
 # splits
 #set seed
-set.seed(1337)
+set.seed(1234)
 
 #make splits
 song_split <- songs %>%
@@ -30,7 +30,7 @@ song_test <- song_split %>%
 
 #folds
 #set seed
-set.seed(1337)
+set.seed(1234)
 song_folds <- vfold_cv(song_train, 
                       v = 10, 
                       repeats = 5, 

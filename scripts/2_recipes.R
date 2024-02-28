@@ -17,9 +17,8 @@ song_train <- read_rds(here("data/song_train.rds"))
 song_rec1 <- recipe(album_year ~ .,
                   data = song_train) %>%
   step_impute_mode(album_type) %>%
-  step_center(all_numeric_predictors()) %>%
-  step_scale(all_numeric_predictors()) %>%
-  step_zv(all_predictors()) %>%
+  step_normalize(all_numeric_predictors()) %>%
+  step_nzv(all_predictors()) %>%
   step_dummy(all_nominal_predictors(), one_hot = TRUE)
 
 # check recipe
@@ -33,9 +32,8 @@ View()
 song_rec2 <- recipe(album_year ~ .,
                     data = song_train) %>%
   step_impute_knn(album_type) %>%
-  step_center(all_numeric_predictors()) %>%
-  step_scale(all_numeric_predictors()) %>%
-  step_zv(all_predictors()) %>%
+  step_normalize(all_numeric_predictors()) %>%
+  step_nzv(all_predictors()) %>%
   step_dummy(all_nominal_predictors(), one_hot = TRUE)
 
 # check recipe
