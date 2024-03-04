@@ -30,7 +30,7 @@ knn_wflow <- workflow() %>%
 hardhat::extract_parameter_set_dials(knn_spec)
 
 # change hyperparameter ranges
-knn_params <- parameters(knn_spec)
+knn_params <- hardhat::extract_parameter_set_dials(knn_spec)
 
 # build tuning grid
 knn_grid <- grid_regular(knn_params, levels = 5)

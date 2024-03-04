@@ -36,7 +36,8 @@ rf_wflow <- workflow() %>%
 hardhat::extract_parameter_set_dials(rf_spec)
 
 # change hyperparameter ranges
-rf_params <- parameters(rf_spec)
+rf_params <- hardhat::extract_parameter_set_dials(rf_spec) %>% 
+  update(mtry = mtry(c(1, 14))) 
 
 # build tuning grid
 rf_grid <- grid_regular(rf_params, levels = 5)

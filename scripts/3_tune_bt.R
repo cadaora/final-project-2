@@ -33,9 +33,8 @@ bt_wflow <- workflow() %>%
 hardhat::extract_parameter_set_dials(bt_spec)
 
 # change hyperparameter ranges
-bt_params <- parameters(bt_spec) %>% 
-  update(mtry = mtry(c(1, 14)),
-         learn_rate = learn_rate(range = c(-5, -0.2))) 
+bt_params <- hardhat::extract_parameter_set_dials(bt_spec) %>% 
+  update(mtry = mtry(c(1, 14))) 
 
 # build tuning grid
 bt_grid <- grid_regular(bt_params, levels = 5)
@@ -48,9 +47,10 @@ registerDoMC(cores = num_cores)
 set.seed(1234)
 #fit model
 bt_tuned <- bt_wflow %>%
-  fit_resamples(
-    resamples = song_folds,
-    control = control_resamples(save_workflow = TRUE)
+  tune_grid(
+    song_folds, 
+    grid = bt_grid, 
+    control = control_grid(save_workflow = TRUE)
   )
 
 # write out results (fitted/trained workflows) ----

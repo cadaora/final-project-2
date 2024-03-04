@@ -30,7 +30,7 @@ lasso_wflow <- workflow() %>%
 hardhat::extract_parameter_set_dials(lasso_spec)
 
 # change hyperparameter ranges
-lasso_params <- parameters(lasso_spec)
+lasso_params <- hardhat::extract_parameter_set_dials(lasso_spec)
 
 # build tuning grid
 lasso_grid <- grid_regular(lasso_params, levels = 5)

@@ -32,4 +32,4 @@ null_fit <- null_wflow %>%
     control = control_resamples(save_workflow = TRUE)
   )
 # write out results (fitted/trained workflows) ----
-save(null_fit, file = here("exercise_1/results/null_fit.rda"))
+save(null_fit, file = here("results/null_fit.rda"))

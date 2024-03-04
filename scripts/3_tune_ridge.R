@@ -30,7 +30,7 @@ ridge_wflow <- workflow() %>%
 hardhat::extract_parameter_set_dials(ridge_spec)
 
 # change hyperparameter ranges
-ridge_params <- parameters(ridge_spec)
+ridge_params <- hardhat::extract_parameter_set_dials(ridge_spec)
 
 # build tuning grid
 ridge_grid <- grid_regular(ridge_params, levels = 5)
