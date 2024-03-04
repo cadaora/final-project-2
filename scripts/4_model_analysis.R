@@ -32,6 +32,6 @@ bind_rows(rmsecomp(null_fit, "null"),
           rmsecomp(lasso_tuned, "lasso"),
           rmsecomp(ridge_tuned, "ridge"),
           rmsecomp(rf_tuned, "rf"),
-          rmsecomp(bt_comp, "bt"),
+          rmsecomp(bt_tuned, "bt"),
           rmsecomp(knn_tuned, "knn")) %>%
   kable()
