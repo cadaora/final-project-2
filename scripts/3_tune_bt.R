@@ -1,4 +1,4 @@
-# Final Project 3_fit_lm ----
+# Final Project 3_tune_bt ----
 # Stat 301-2
 
 ## load packages ----
