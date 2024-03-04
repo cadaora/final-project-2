@@ -1,4 +1,4 @@
-# Final Project 3_fit_lasso ----
+# Final Project 3_tune_lasso ----
 # Stat 301-2
 
 ## load packages ----
