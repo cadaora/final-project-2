@@ -2,11 +2,57 @@
 # Stat 301-2
 
 ## load packages ----
+library(tidyverse)
+library(tidymodels)
+library(here)
+
+# handle common conflicts
+tidymodels_prefer()
+
+#load folds
+song_folds <-read_rds(here("data/song_folds.rds"))
+
+# load pre-processing/feature engineering/recipe
+load(here("results/song_rec2.rda"))
 
 # model specifications ----
-
+# mixture = 1 specifies ridge; mixture = 0 for ridge
+rf_spec <- 
+  rand_forest(
+    mode = "regression",
+    trees =tune(),
+    min_n = tune(),
+    mtry = tune()
+  )
 # define workflows ----
-
+ridge_wflow <- workflow() %>%
+  add_model(ridge_spec) %>%
+  add_recipe(song_rec1)
 # hyperparameter tuning values ----
+# check ranges for hyperparameters
+hardhat::extract_parameter_set_dials(ridge_spec)
 
+# change hyperparameter ranges
+ridge_params <- parameters(ridge_spec)
+
+# build tuning grid
+ridge_grid <- grid_regular(ridge_params, levels = 5)
+
+## fit to resample
+#parallel processing
+library(doMC)
+num_cores <- parallel::detectCores(logical = TRUE)
+registerDoMC(cores = num_cores)
+
+# fit workflows/models ----
+#set seed
+set.seed(1234)
+#fit tuned
+ridge_tuned <- ridge_wflow %>% 
+  tune_grid(
+    song_folds, 
+    grid = ridge_grid, 
+    control = control_grid(save_workflow = TRUE)
+  )
 # write out results (fitted/trained workflows) ----
+save(ridge_tuned, file = here("results/ridge_tuned.rda"))
