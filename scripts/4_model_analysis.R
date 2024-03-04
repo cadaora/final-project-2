@@ -5,7 +5,7 @@
 library(tidyverse)
 library(tidymodels)
 library(here)
-
+library(knitr)
 # handle common conflicts
 tidymodels_prefer()
 
