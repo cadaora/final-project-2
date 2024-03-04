@@ -13,24 +13,45 @@ tidymodels_prefer()
 song_folds <-read_rds(here("data/song_folds.rds"))
 
 # load pre-processing/feature engineering/recipe
-load(here("results/song_rec1.rda"))
+load(here("results/song_rec2.rda"))
 # model specifications ----
 
-lm_spec <- linear_reg() %>%
-  set_mode("regression") %>%
-  set_engine("lm")
+bt_spec <- boost_tree(mode = "regression",
+                       min_n = tune(),
+                       mtry = tune(),
+                       learn_rate = tune()) %>%
+  set_engine("xgboost")
+
 
 # define workflows ----
-lm_wflow <- workflow() %>%
-  add_model(lm_spec) %>%
-  add_recipe(song_rec1)
+bt_wflow <- workflow() %>%
+  add_model(bt_spec) %>%
+  add_recipe(song_rec2)
 
+# hyperparameter tuning values ----
+# check ranges for hyperparameters
+hardhat::extract_parameter_set_dials(bt_spec)
+
+# change hyperparameter ranges
+bt_params <- parameters(bt_spec) %>% 
+  update(mtry = mtry(c(1, 14)),
+         learn_rate = learn_rate(range = c(-5, -0.2))) 
+
+# build tuning grid
+bt_grid <- grid_regular(bt_params, levels = 5)
+
+library(doMC)
+num_cores <- parallel::detectCores(logical = TRUE)
+registerDoMC(cores = num_cores)
+
+#set seed
+set.seed(1234)
 #fit model
-lm_fit <- lm_wflow %>%
+bt_tuned <- bt_wflow %>%
   fit_resamples(
     resamples = song_folds,
     control = control_resamples(save_workflow = TRUE)
   )
 
 # write out results (fitted/trained workflows) ----
-save(lm_fit, file = here("results/lm_fit.rda"))
+save(bt_tuned, file = here("results/bt_tuned.rda"))

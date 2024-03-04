@@ -16,27 +16,30 @@ song_folds <-read_rds(here("data/song_folds.rds"))
 load(here("results/song_rec2.rda"))
 
 # model specifications ----
-# mixture = 1 specifies ridge; mixture = 0 for ridge
+# mixture = 1 specifies rf; mixture = 0 for rf
 rf_spec <- 
   rand_forest(
     mode = "regression",
-    trees =tune(),
+    trees = 1000,
     min_n = tune(),
     mtry = tune()
-  )
+  ) |> 
+  set_engine("ranger")
+
 # define workflows ----
-ridge_wflow <- workflow() %>%
-  add_model(ridge_spec) %>%
-  add_recipe(song_rec1)
+rf_wflow <- workflow() %>%
+  add_model(rf_spec) %>%
+  add_recipe(song_rec2)
+
 # hyperparameter tuning values ----
 # check ranges for hyperparameters
-hardhat::extract_parameter_set_dials(ridge_spec)
+hardhat::extract_parameter_set_dials(rf_spec)
 
 # change hyperparameter ranges
-ridge_params <- parameters(ridge_spec)
+rf_params <- parameters(rf_spec)
 
 # build tuning grid
-ridge_grid <- grid_regular(ridge_params, levels = 5)
+rf_grid <- grid_regular(rf_params, levels = 5)
 
 ## fit to resample
 #parallel processing
@@ -48,11 +51,11 @@ registerDoMC(cores = num_cores)
 #set seed
 set.seed(1234)
 #fit tuned
-ridge_tuned <- ridge_wflow %>% 
+rf_tuned <- rf_wflow %>% 
   tune_grid(
     song_folds, 
-    grid = ridge_grid, 
+    grid = rf_grid, 
     control = control_grid(save_workflow = TRUE)
   )
 # write out results (fitted/trained workflows) ----
-save(ridge_tuned, file = here("results/ridge_tuned.rda"))
+save(rf_tuned, file = here("results/rf_tuned.rda"))
