@@ -138,16 +138,29 @@ read_chunk(here('scripts/4_model_analysis.R'))
 #| tbl-cap: RMSE of Models after Resampling
 ```
 
-Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn't perform any different than the standard models. Suprisingly, in the case of KNN it did significantly better without the interaction terms. It's likely the large amount of parameters caused overfitting. I didn't expect KNN to perform best because it would be sensitive to outliers in the training data.
+Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn't perform any different than the standard models. Suprisingly, in the case of KNN it did significantly better without the interaction terms. It's likely the large amount of interaction parameters caused overfitting. It's unsurprising that the tree-based models performed best. I didn't expect KNN to perform best because it would be sensitive to outliers in the training data. Additionally, an advantage of the tree-based models is that they're more flexible than the linear models.
 
-Because the tree-based did significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus analysis of tuning parameters on them.
+```{r}
+#| label: tbl-linear-penalty
+#| tbl-cap: Penalties of Best Performing Linear Models
+
+```
+
+The lasso models both landed at a the same penalty but strangely the ridge models were at opposite ends. Perhaps because ridge regression can't zero out coefficients the model with the interaction terms relied on a heavy penalty to shrink the impact of irrelevant parameters.
+
+![KNN Models' RMSE Performance vs \# Nearest Neighbors](figures/knn_tune.png){#fig-knn_tune height="536"}
+
+Both KNN models performed best at 15 neighbors. As seen in @fig-knn_tune, increasing the number of nearest neighbors likely wouldn't lead to much improvement as it seems to be leveling off.
+
+Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus most of the tuning parameter analysis on them.
 
 ![Random Forest RMSE During Tuning](figures/rf_tune.png){#fig-rf_tune width="602"}
 
-![Boosted Tree RMSE During Tuning](figures/bt_tune.png){#fig-bt_tune width="533"}
+![Boosted Tree RMSE During Tuning](figures/bt_tune.png){#fig-bt_tune width="533" height="700"}
 
-Further could be done but i dont wanna
-Should reiterate the metric that will be used to compare models and determine which will be the final/winning model. Include a table of the best performing model results. Review and analysis of tuning parameters should happen here. Should further tuning be explored? Or how should tuning be adjusted when fitting data like this in the future. This would be a good section to describe what the best parameters were for each model type. Could include a discussion comparing any systematic differences in performance between model types or recipes. If variations in recipes were used to explore predictive importance of certain variables, then it should be discussed here. The section will likely end with the selection of the final/winning model (provide your reasoning). Was it surprising or not surprising that this particular model won? Explain.
+@fig-rf_tune shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. @fig-bt_tune shows that similarly, the boosted tree model performed best with 14 predictors and a minimal node size of 2. At a learning rate of 0.501 the model performed best. We also see that the 0.501 rate and size 2 node model continues to improve significantly as predictors increase. This contrasts with the size 2 random forest node model which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors the boosted tree model could possibly surpass the random forest model.
+
+Although the boosted tree model and random forest model overlap within two standard errors of eachother, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting. 
 
 #### **Final Model Analysis**
 
@@ -170,5 +183,3 @@ A place to share complex and important technical steps that may highly impact ex
 ![Factor Variable Observation Counts](figures/fact_count.png){#fig-fact_count}
 
 #### **Appendix: extras — if needed**
-
-

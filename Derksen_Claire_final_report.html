@@ -445,14 +445,61 @@ Github Repo Link
 </div>
 </div>
 <p>Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn’t perform any different than the standard models. Suprisingly, in the case of KNN it did significantly better without the interaction terms. It’s likely the large amount of parameters caused overfitting. I didn’t expect KNN to perform best because it would be sensitive to outliers in the training data.</p>
-<p>Because the random forest did significantly better than any non-tree-based models (not within 2 standard errors) and was simpler than the boosted forest model, I decided to focus analysis of tuning parameters on it.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="tbl-linear-penalty" class="anchored">
+<table class="table table-sm table-striped small">
+<caption>Table&nbsp;4: Penalties of Best Performing Linear Models</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Penalty</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">lasso</td>
+<td style="text-align: left;">0.00205</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">alt_lasso</td>
+<td style="text-align: left;">0.00205</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ridge</td>
+<td style="text-align: left;">1e-10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">alt_ridge</td>
+<td style="text-align: left;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>The lasso models both landed at a the same penalty but strangely the ridge models were at opposite ends. Perhaps because ridge regression can’t zero out coefficients the model with the interaction terms relied on a heavy penalty to shrink the impact of irrelevant parameters.</p>
+<div id="fig-knn_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/knn_tune.png" height="536" class="figure-img"></p>
+<figcaption class="figure-caption">Figure&nbsp;3: KNN Models’ RMSE Performance vs # Nearest Neighbors</figcaption>
+</figure>
+</div>
+<p>Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus analysis of tuning parameters on them.</p>
 <div id="fig-rf_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/rf_tune.png" class="img-fluid figure-img" width="602"></p>
-<figcaption class="figure-caption">Figure&nbsp;3: Random Forest RMSE During Tuning</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;4: Random Forest RMSE During Tuning</figcaption>
 </figure>
 </div>
-<p>Should reiterate the metric that will be used to compare models and determine which will be the final/winning model. Include a table of the best performing model results. Review and analysis of tuning parameters should happen here. Should further tuning be explored? Or how should tuning be adjusted when fitting data like this in the future. This would be a good section to describe what the best parameters were for each model type. Could include a discussion comparing any systematic differences in performance between model types or recipes. If variations in recipes were used to explore predictive importance of certain variables, then it should be discussed here. The section will likely end with the selection of the final/winning model (provide your reasoning). Was it surprising or not surprising that this particular model won? Explain.</p>
+<div id="fig-bt_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/bt_tune.png" width="533" height="700" class="figure-img"></p>
+<figcaption class="figure-caption">Figure&nbsp;5: Boosted Tree RMSE During Tuning</figcaption>
+</figure>
+</div>
+<p><a href="#fig-rf_tune">Figure&nbsp;4</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune">Figure&nbsp;5</a> shows that similarly, the boosted tree model performed best with 14 predictors and a minimal node size of 2. At a learning rate of 0.501 the model performed best. We also see that the 0.501 rate and size 2 node model continues to improve significantly as predictors increase. This contrasts with the size 2 random forest node model which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors the boosted tree model could possibly surpass the random forest model.</p>
+<p>Although the boosted tree model and random forest model overlap within two standard errors of eachother, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting. Should reiterate the metric that will be used to compare models and determine which will be the final/winning model. Include a table of the best performing model results. Review and analysis of tuning parameters should happen here. Should further tuning be explored? Or how should tuning be adjusted when fitting data like this in the future. This would be a good section to describe what the best parameters were for each model type. Could include a discussion comparing any systematic differences in performance between model types or recipes. If variations in recipes were used to explore predictive importance of certain variables, then it should be discussed here. The section will likely end with the selection of the final/winning model (provide your reasoning). Was it surprising or not surprising that this particular model won? Explain.</p>
 </section>
 <section id="final-model-analysis" class="level4">
 <h4 class="anchored" data-anchor-id="final-model-analysis"><strong>Final Model Analysis</strong></h4>
@@ -475,18 +522,12 @@ Github Repo Link
 <div id="fig-fact_count" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/fact_count.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;4: Factor Variable Observation Counts</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;6: Factor Variable Observation Counts</figcaption>
 </figure>
 </div>
 </section>
 <section id="appendix-extras-if-needed" class="level4">
 <h4 class="anchored" data-anchor-id="appendix-extras-if-needed"><strong>Appendix: extras — if needed</strong></h4>
-<div id="fig-bt_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/bt_tune.png" class="img-fluid figure-img" width="533"></p>
-<figcaption class="figure-caption">Figure&nbsp;5: Boosted Tree RMSE During Tuning</figcaption>
-</figure>
-</div>
 </section>
 </section>
 

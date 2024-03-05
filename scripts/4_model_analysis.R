@@ -6,6 +6,7 @@ library(tidyverse)
 library(tidymodels)
 library(here)
 library(knitr)
+library(patchwork)
 # handle common conflicts
 tidymodels_prefer()
 
@@ -42,6 +43,59 @@ bind_rows(rmsecomp(null_fit, "null"),
   mutate(mutate(across(where(is.numeric), ~ round(.x, digits = 3)))) %>%
   kable(col.names = c("Model", "Mean", "Standard Error", "n"))
 
+##----tbl-linear-penalty----
+best_pen_lm <- function(mod,name) { 
+  show_best(
+  mod,
+  metric = "rmse"
+) %>%
+    slice(1) %>%
+    mutate(model = name) %>%
+    select(model, penalty)
+}
+
+bind_rows(best_pen_lm(lasso_tuned, "lasso"),
+          best_pen_lm(alt_lasso_tuned, "alt_lasso"),
+          best_pen_lm(ridge_tuned, "ridge"),
+          best_pen_lm(alt_ridge_tuned, "alt_ridge")) %>%
+  mutate(penalty = case_when(
+    penalty == 0.0000000001 ~ "1e-10",
+    penalty == 1 ~ "1",
+    .default = "0.00205"
+  )) %>%
+  kable(col.names = c("Model", "Penalty"))
+##----knn-n----
+best_n_lm <- function(mod,name) { 
+  show_best(
+    mod,
+    metric = "rmse"
+  ) %>%
+    slice(1) %>%
+    mutate(model = name) %>%
+    select(model, neighbors)
+}
+
+bind_rows(best_n_lm(knn_tuned, "knn"),
+          best_n_lm(alt_knn_tuned, "alt_knn"))
+
+##----fig-knn-tune----
+
+plot1 <- autoplot(knn_tuned, metric = "rmse") +
+  labs(title = "KNN",
+       y = "RMSE") +
+  scale_y_continuous(limits = c(4.1, 5.4)) +
+  theme_minimal()
+
+plot2 <- autoplot(alt_knn_tuned, metric = "rmse") +
+  labs(title = "Alternative KNN",
+       y = NULL) +
+  scale_y_continuous(limits = c(4.1, 5.4)) +
+  theme_minimal() +
+  theme(axis.text.y = element_blank())
+
+
+ggsave(plot1 + plot2, file = "figures/knn_tune.png", scale = 2)
+
 ##----fig-rf-tune----
 rf_tune <- autoplot(rf_tuned, metric = "rmse") +
   labs(title = "Random Forest Tuning",
@@ -55,5 +109,7 @@ ggsave(rf_tune, file = "figures/rf_tune.png", scale = 1.2, width = 5)
 bt_tune <- autoplot(bt_tuned, metric = "rmse")  +
   labs(title = "Random Forest Tuning",
        y = "RMSE") +
+  theme_minimal() +
   theme(legend.position = "bottom")
-ggsave(bt_tune, file = "figures/bt_tune.png", scale = 2.5)
+
+ggsave(bt_tune, file = "figures/bt_tune.png", scale = 2.25)
