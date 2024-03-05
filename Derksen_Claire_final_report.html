@@ -77,6 +77,19 @@ Data Science 2 with R (STAT 301-2)</p><p></p>
 
 </header>
 
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Github Repo Link
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/stat301-1-2023-fall/final-project-2-cadaora" class="uri">https://github.com/stat301-1-2023-fall/final-project-2-cadaora</a></p>
+</div>
+</div>
 <section id="the-report" class="level2">
 <h2 class="anchored" data-anchor-id="the-report"><strong>The Report</strong></h2>
 <p>This is a report and should read as such, meaning it should be well organized, clearly articulated (good narrative), and flow in a logical manner.</p>
@@ -111,6 +124,234 @@ Data Science 2 with R (STAT 301-2)</p><p></p>
 <div class="page-columns page-full"><p>For this project, I used the Free Music Archive (FMA) data set which contains data on 106,574 different tracks.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The data set includes many audio features such as energy or danceability which were provided by Echonest (now Spotify).</p><div class="no-row-height column-margin column-container"><li id="fn1"><p><sup>1</sup>&nbsp;<a href="https://github.com/mdeff/fma/tree/master">FMA: A Dataset For Music Analysis</a></p></li></div></div>
 <section id="data-overview" class="level4">
 <h4 class="anchored" data-anchor-id="data-overview"><strong>Data Overview</strong></h4>
+<div id="fig-year_dist" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/year_dist.png" class="img-fluid figure-img"></p>
+<figcaption class="figure-caption">Figure&nbsp;1: Album Year Distribution</figcaption>
+</figure>
+</div>
+<p>The target variable is the year of a track’s album release. The data has a strong left skew as seen in <a href="#fig-year_dist">Figure&nbsp;1</a> with half of the track being released between 2008 and 2010. Because of this, its very important that the data is split using statified sampling so that the training and test set don’t end up with more ourliers than the other.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="tbl-skim-fact" class="anchored">
+<table class="table table-sm table-striped small">
+<caption>Table&nbsp;1: Factor Variable Features and Missingness</caption>
+<colgroup>
+<col style="width: 22%">
+<col style="width: 11%">
+<col style="width: 16%">
+<col style="width: 49%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;"># Missing</th>
+<th style="text-align: right;">Unique Levels</th>
+<th style="text-align: left;">Top Counts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">track_genre_top</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: left;">Roc: 3233, Mul: 2704, Ele: 1458, Hip: 570</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">album_type</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Alb: 6377, Rad: 1857, Liv: 925, Sin: 106</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">track_title_number</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">FAL: 8670, TRU: 615</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="tbl-skim-num" class="anchored">
+<table class="table table-sm table-striped small">
+<caption>Table&nbsp;2: Numeric Variable Distributions and Missingness</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 12%">
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;"># Missing</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">SD</th>
+<th style="text-align: right;">Min</th>
+<th style="text-align: right;">P25</th>
+<th style="text-align: right;">Median</th>
+<th style="text-align: right;">P75</th>
+<th style="text-align: right;">Max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">album_year</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2008.51</td>
+<td style="text-align: right;">4.77</td>
+<td style="text-align: right;">1902.00</td>
+<td style="text-align: right;">2008.00</td>
+<td style="text-align: right;">2009.00</td>
+<td style="text-align: right;">2010.00</td>
+<td style="text-align: right;">2015.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">track_duration</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">246.90</td>
+<td style="text-align: right;">187.55</td>
+<td style="text-align: right;">18.00</td>
+<td style="text-align: right;">158.00</td>
+<td style="text-align: right;">216.00</td>
+<td style="text-align: right;">284.00</td>
+<td style="text-align: right;">3033.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">acousticness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.52</td>
+<td style="text-align: right;">0.38</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">0.91</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">danceability</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">0.96</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">energy</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.55</td>
+<td style="text-align: right;">0.27</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">0.56</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">instrumentalness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.64</td>
+<td style="text-align: right;">0.36</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.34</td>
+<td style="text-align: right;">0.84</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">liveness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.12</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">speechiness</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.14</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.96</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">tempo</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">124.00</td>
+<td style="text-align: right;">34.86</td>
+<td style="text-align: right;">12.75</td>
+<td style="text-align: right;">96.70</td>
+<td style="text-align: right;">120.39</td>
+<td style="text-align: right;">146.49</td>
+<td style="text-align: right;">250.06</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">valence</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.44</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.42</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">track_char</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16.48</td>
+<td style="text-align: right;">10.90</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">9.00</td>
+<td style="text-align: right;">14.00</td>
+<td style="text-align: right;">20.00</td>
+<td style="text-align: right;">124.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">album_char</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">30.06</td>
+<td style="text-align: right;">18.75</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">14.00</td>
+<td style="text-align: right;">26.00</td>
+<td style="text-align: right;">44.00</td>
+<td style="text-align: right;">95.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">artist_char</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">12.73</td>
+<td style="text-align: right;">6.47</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">9.00</td>
+<td style="text-align: right;">12.00</td>
+<td style="text-align: right;">15.00</td>
+<td style="text-align: right;">63.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
 <p>At minimum the response variable should be explored and analyzed in detail. Along with an inspection of the data for missingness and severe class imbalance of categorical data. The previous analyses should be conducted on the entire dataset.</p>
 <p>Further exploration such as exploring relationships and transformations should be conducted on either a standalone dataset used only for an EDA or some portion of the training dataset from the initial split (can put it back into the training set when building models). Data from the final testing dataset (performance dataset) should not be used for this. This is a key step in feature engineering. A thorough <strong>Exploratory Data Analysis</strong> might be called for, especially if the data is completely new to you, but make sure it is not completed on the entire dataset! Such an EDA could be put in an appendix and only a short summary could be discussed in this section.</p>
 </section>

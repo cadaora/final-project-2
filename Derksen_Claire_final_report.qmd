@@ -15,6 +15,21 @@ from: markdown+emoji
 reference-location: margin
 citation-location: margin
 ---
+```{r}
+#load packages
+library(tidyverse)
+library(knitr)
+library(here)
+
+#load songs
+songs <- read_rds("data/songs.rds")
+```
+
+::: {.callout-tip icon="false"}
+## Github Repo Link
+
+<https://github.com/stat301-1-2023-fall/final-project-2-cadaora>
+:::
 
 ## **The Report**
 
@@ -69,7 +84,26 @@ For this project, I used the Free Music Archive (FMA) data set which contains da
 
 #### **Data Overview**
 
-At minimum the response variable should be explored and analyzed in detail. Along with an inspection of the data for missingness and severe class imbalance of categorical data. The previous analyses should be conducted on the entire dataset.
+![Album Year Distribution](figures/year_dist.png){#fig-year_dist}
+
+The target variable is the year of a track's album release. The data has a strong left skew as seen in @fig-year_dist. @tbl-skim-num reveals that half of the tracks in the data set were released between 2008 and 2010. Because of this, its very important that the data is split using statified sampling so that the training and test set have similar distributions.
+
+```{r, include=FALSE, cache=FALSE}
+
+
+read_chunk(here('scripts/0b_quality_analysis.R'))
+
+```
+```{r}
+#| label: tbl-skim-fact
+#| tbl-cap: Factor Variable Features and Missingness
+```
+
+```{r}
+#| label: tbl-skim-num
+#| tbl-cap: Numeric Variable Distributions and Missingness
+```
+
 
 Further exploration such as exploring relationships and transformations should be conducted on either a standalone dataset used only for an EDA or some portion of the training dataset from the initial split (can put it back into the training set when building models). Data from the final testing dataset (performance dataset) should not be used for this. This is a key step in feature engineering. A thorough **Exploratory Data Analysis** might be called for, especially if the data is completely new to you, but make sure it is not completed on the entire dataset! Such an EDA could be put in an appendix and only a short summary could be discussed in this section.
 
