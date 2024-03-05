@@ -16,7 +16,7 @@ song_train <- read_rds(here("data/song_train.rds"))
 #linear, tree based, mode impute of album type
 song_rec1 <- recipe(album_year ~ .,
                        data = song_train) %>%
-  step_impute_mode(album_type) %>%
+  step_impute_knn(album_type) %>%
   step_dummy(all_nominal_predictors(), one_hot = TRUE) %>%
   step_normalize(all_numeric_predictors()) %>%
 # avoid estimate is constant  

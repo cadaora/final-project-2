@@ -16,7 +16,6 @@ song_folds <-read_rds(here("data/song_folds.rds"))
 load(here("results/song_rec2.rda"))
 
 # model specifications ----
-# mixture = 1 specifies rf; mixture = 0 for rf
 rf_spec <- 
   rand_forest(
     mode = "regression",
@@ -29,7 +28,7 @@ rf_spec <-
 # define workflows ----
 rf_wflow <- workflow() %>%
   add_model(rf_spec) %>%
-  add_recipe(song_rec2)
+  add_recipe(song_rec1)
 
 # hyperparameter tuning values ----
 # check ranges for hyperparameters
@@ -37,7 +36,7 @@ hardhat::extract_parameter_set_dials(rf_spec)
 
 # change hyperparameter ranges
 rf_params <- hardhat::extract_parameter_set_dials(rf_spec) %>% 
-  update(mtry = mtry(c(1, 14))) 
+  update(mtry = mtry(c(1, 14)))
 
 # build tuning grid
 rf_grid <- grid_regular(rf_params, levels = 5)

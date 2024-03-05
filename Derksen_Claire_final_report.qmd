@@ -121,12 +121,13 @@ For the two linear based models I tuned the penalty term. For KNN the amount of 
 
 Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling I used V-fold cross-validation with 10 folds and 5 repeats. This means the training data is split into 10 sets. One of those sets will be used to evaluate performance while the rest will be used to train the data. This process is then repeated this process 5 times. I'm using this to prevent over-fitting and improve the models.
 
-The recipe used by the linear and tree-based models uses mode to impute album_type. This means that the NA values will be replaced by the most common level. All predictors were centered and scaled and variables with zero variance were filtered out. The recipe for KNN was similar except for the imputation step which imputes using KNN. In order to explore the relationship between genre and audio feature variables, an alternative recipe including interaction terms was created. I theorized that perhaps some information about year was carried in audio attributes and their genre. For example, perhaps rock music increases in speechiness over time while other genres decrease.
+The recipe used by all models used KNN to impute album_type. All predictors were centered and scaled and variables with zero variance were filtered out. In order to explore the relationship between genre and audio feature variables, an alternative recipe including interaction terms was created. I theorized that perhaps some information about year was carried in audio attributes and their genre. For example, perhaps rock music increases in speechiness over time while other genres decrease.
 
 The metric I will use to compare models is root mean squared error (RMSE) which will measure the accuracy of each model. The RMSE signifies on average how much the predicted values differ from the actual values.
 
 #### **Model Building & Selection Results**
 
+Using RMSE I compared the models in order to determine a final model.
 Should reiterate the metric that will be used to compare models and determine which will be the final/winning model. Include a table of the best performing model results. Review and analysis of tuning parameters should happen here. Should further tuning be explored? Or how should tuning be adjusted when fitting data like this in the future. This would be a good section to describe what the best parameters were for each model type. Could include a discussion comparing any systematic differences in performance between model types or recipes. If variations in recipes were used to explore predictive importance of certain variables, then it should be discussed here. The section will likely end with the selection of the final/winning model (provide your reasoning). Was it surprising or not surprising that this particular model won? Explain.
 
 KNN was expected to be bad because it is sensitive to outliers

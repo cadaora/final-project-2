@@ -16,7 +16,6 @@ song_folds <-read_rds(here("data/song_folds.rds"))
 load(here("results/song_rec1.rda"))
 
 # model specifications ----
-# mixture = 1 specifies knn; mixture = 0 for knn
 knn_spec <- nearest_neighbor(mode = "regression",
                               neighbors = tune()) %>%
   set_engine("kknn")
