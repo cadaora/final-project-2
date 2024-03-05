@@ -3,7 +3,6 @@
 
 ## load packages ----
 library(tidyverse)
-library(naniar)
 library(knitr)
 library(splines)
 #load songs data
@@ -79,9 +78,13 @@ factors <- song_train %>%
 df2 <- factors %>%
   gather(key="var", value = "value")
 
-ggplot(df2, aes(x = value)) +
+fact_count <- ggplot(df2, aes(x = value)) +
   geom_bar() +
   facet_wrap(~var, scales = "free", ncol = 1) +
   theme_bw() +
-  scale_x_discrete(guide = guide_axis(n.dodge=2))
-
+  scale_x_discrete(guide = guide_axis(n.dodge=2)) +
+  scale_y_continuous(guide = guide_axis(check.overlap = TRUE)) +
+  labs(title = "Factor Variables Count",
+       x = NULL,
+       y = "Count")
+ggsave(fact_count, file = here("figures/fact_count.png"))

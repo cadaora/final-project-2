@@ -355,12 +355,11 @@ Github Repo Link
 <p><a href="#tbl-skim-fact">Table&nbsp;1</a> shows that only variable with any missingness is the type of album (<code>album_type</code>). I decided to replace this with the mode in the recipe.</p>
 <div id="fig-num_spline" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
-<p><img src="figures/num_spline.png" class="img-fluid figure-img"></p>
+<p><img src="figures/num_spline.png" width="653" height="600" class="figure-img"></p>
 <figcaption class="figure-caption">Figure&nbsp;2: Spline vs Linear Models for Numeric Predictor Variables</figcaption>
 </figure>
 </div>
-<p>In preparation for feature engineering I checked if any numeric variables would benefit from using splines in the recipe. (as shown in) None of the variables seemed to fit the spline any better than the linear model.</p>
-<p>Further exploration such as exploring relationships and transformations should be conducted on either a standalone dataset used only for an EDA or some portion of the training dataset from the initial split (can put it back into the training set when building models). Data from the final testing dataset (performance dataset) should not be used for this. This is a key step in feature engineering. A thorough <strong>Exploratory Data Analysis</strong> might be called for, especially if the data is completely new to you, but make sure it is not completed on the entire dataset! Such an EDA could be put in an appendix and only a short summary could be discussed in this section.</p>
+<p>In preparation for feature engineering I checked if any numeric variables would benefit from using splines in the recipe. As shown in <a href="#fig-num_spline">Figure&nbsp;2</a>, none of the variables seemed to fit the spline significantly better than the linear model.</p>
 </section>
 <section id="methods" class="level4">
 <h4 class="anchored" data-anchor-id="methods"><strong>Methods</strong></h4>
@@ -388,7 +387,12 @@ Github Repo Link
 </section>
 <section id="appendix-eda-if-needed" class="level4">
 <h4 class="anchored" data-anchor-id="appendix-eda-if-needed"><strong>Appendix: EDA — if needed</strong></h4>
-<p>A place to place a more thorough EDA, if needed. This should not include any data from the testing dataset!</p>
+<div id="fig-fact_count" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/fact_count.png" class="img-fluid figure-img"></p>
+<figcaption class="figure-caption">Figure&nbsp;3: Factor Variable Observation Counts</figcaption>
+</figure>
+</div>
 </section>
 <section id="appendix-extras-if-needed" class="level4">
 <h4 class="anchored" data-anchor-id="appendix-extras-if-needed"><strong>Appendix: extras — if needed</strong></h4>

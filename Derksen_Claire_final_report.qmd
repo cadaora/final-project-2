@@ -15,6 +15,7 @@ from: markdown+emoji
 reference-location: margin
 citation-location: margin
 ---
+
 ```{r}
 #load packages
 library(tidyverse)
@@ -79,8 +80,9 @@ To some extent the sections should contain, but not limited to the following inf
 
 The goal of this project is to predict what year a song was released using various regression models. This is an unique exploration because the model cannot directly listen to the song. Humans can be quite good at this task when directly listening so I wonder how a model would compare. Different genres have increased and decreased in popularity over time. The exploration could also reveal any general trends in audio attributes of songs over time.
 
-For this project, I used the Free Music Archive (FMA) data set which contains data on 106,574 different tracks.^[[FMA: A Dataset For Music Analysis](https://github.com/mdeff/fma/tree/master)] The data set includes many audio features such as energy or danceability which were provided by Echonest (now Spotify).
+For this project, I used the Free Music Archive (FMA) data set which contains data on 106,574 different tracks.[^1] The data set includes many audio features such as energy or danceability which were provided by Echonest (now Spotify).
 
+[^1]: [FMA: A Dataset For Music Analysis](https://github.com/mdeff/fma/tree/master)
 
 #### **Data Overview**
 
@@ -94,6 +96,7 @@ The target variable is the year of a track's album release. The data has a stron
 read_chunk(here('scripts/0b_quality_analysis.R'))
 
 ```
+
 ```{r}
 #| label: tbl-skim-fact
 #| tbl-cap: Factor Variable Features and Missingness
@@ -106,17 +109,27 @@ read_chunk(here('scripts/0b_quality_analysis.R'))
 
 @tbl-skim-fact shows that only variable with any missingness is the type of album (`album_type`). I decided to replace this with the mode in the recipe.
 
-![Spline vs Linear Models for Numeric Predictor Variables](figures/num_spline.png){#fig-num_spline}
+![Spline vs Linear Models for Numeric Predictor Variables](figures/num_spline.png){#fig-num_spline width="653" height="600"}
 
-In preparation for feature engineering I checked if any numeric variables would benefit from using splines in the recipe. As shown in @fig-num_spline, none of the variables seemed to fit the spline significantly better than the linear model. 
+In preparation for feature engineering I checked if any numeric variables would benefit from using splines in the recipe. As shown in @fig-num_spline, none of the variables seemed to fit the spline significantly better than the linear model.
 
 #### **Methods**
+
+This project deals with a regression problem. I used null, ridge, lasso, K nearest neighbors, random forest, boosted tree models. The ridge and lasso models both add a penalty to standard linear regression however they differ in mixture. KNN models which works by calculating the distance between a numerical value and its nearest neighbors. The random forest and boosted tree model are both decision tree based methods but boosted tree is able to gradually improve the tree by sequentially adding trees.
+
+For the two linear based models I tuned the penalty term. For KNN the amount of neighbors used was tuned. For the random forest model, the number of sampled predictors and number of data points to split were tuned. The same paramaters were tuned for the boosted tree model along with the learning rate which determines the influence of each added tree.
+
+Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling I used V-fold cross-validation with 10 folds and 5 repeats.
+
+Recipe variations
 
 Should cover the data splitting procedure and clearly identify what type of prediction problem it is. State and describe the model types you will be fitting. Describe any parameters that will be tuned. Describe what recipes will be used. Describe the resampling technique used. In some cases an extended discussion about recipe variations might be useful. Especially if students are using recipe variation to try and explore the predictive importance of certain variables. Explain the metric that will be used to compare and ultimately used to select a final model.
 
 #### **Model Building & Selection Results**
 
 Should reiterate the metric that will be used to compare models and determine which will be the final/winning model. Include a table of the best performing model results. Review and analysis of tuning parameters should happen here. Should further tuning be explored? Or how should tuning be adjusted when fitting data like this in the future. This would be a good section to describe what the best parameters were for each model type. Could include a discussion comparing any systematic differences in performance between model types or recipes. If variations in recipes were used to explore predictive importance of certain variables, then it should be discussed here. The section will likely end with the selection of the final/winning model (provide your reasoning). Was it surprising or not surprising that this particular model won? Explain.
+
+KNN was expected to be bad because it is sensitive to outliers
 
 #### **Final Model Analysis**
 
@@ -136,7 +149,7 @@ A place to share complex and important technical steps that may highly impact ex
 
 #### **Appendix: EDA — if needed**
 
-A place to place a more thorough EDA, if needed. This should not include any data from the testing dataset!
+![Factor Variable Observation Counts](figures/fact_count.png){#fig-fact_count}
 
 #### **Appendix: extras — if needed**
 
