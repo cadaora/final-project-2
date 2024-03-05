@@ -36,6 +36,8 @@ ul.task-list li input[type="checkbox"] {
 <link href="Derksen_Claire_final_report_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="Derksen_Claire_final_report_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
 
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
 
 </head>
 
@@ -444,7 +446,7 @@ Github Repo Link
 </div>
 </div>
 </div>
-<p>Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn’t perform any different than the standard models. Suprisingly, in the case of KNN it did significantly better without the interaction terms. It’s likely the large amount of parameters caused overfitting. I didn’t expect KNN to perform best because it would be sensitive to outliers in the training data.</p>
+<p>Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn’t perform any different than the standard models. Suprisingly, in the case of KNN it did significantly better without the interaction terms. It’s likely the large amount of interaction parameters caused overfitting. It’s unsurprising that the tree-based models performed best. I didn’t expect KNN to perform best because it would be sensitive to outliers in the training data. Additionally, an advantage of the tree-based models is that they’re more flexible than the linear models.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="tbl-linear-penalty" class="anchored">
@@ -485,7 +487,8 @@ Github Repo Link
 <figcaption class="figure-caption">Figure&nbsp;3: KNN Models’ RMSE Performance vs # Nearest Neighbors</figcaption>
 </figure>
 </div>
-<p>Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus analysis of tuning parameters on them.</p>
+<p>Both KNN models performed best at 15 neighbors. As seen in <a href="#fig-knn_tune">Figure&nbsp;3</a>, increasing the number of nearest neighbors likely wouldn’t lead to much improvement as it seems to be leveling off.</p>
+<p>Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus most of the tuning parameter analysis on them.</p>
 <div id="fig-rf_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/rf_tune.png" class="img-fluid figure-img" width="602"></p>
@@ -499,10 +502,56 @@ Github Repo Link
 </figure>
 </div>
 <p><a href="#fig-rf_tune">Figure&nbsp;4</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune">Figure&nbsp;5</a> shows that similarly, the boosted tree model performed best with 14 predictors and a minimal node size of 2. At a learning rate of 0.501 the model performed best. We also see that the 0.501 rate and size 2 node model continues to improve significantly as predictors increase. This contrasts with the size 2 random forest node model which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors the boosted tree model could possibly surpass the random forest model.</p>
-<p>Although the boosted tree model and random forest model overlap within two standard errors of eachother, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting. Should reiterate the metric that will be used to compare models and determine which will be the final/winning model. Include a table of the best performing model results. Review and analysis of tuning parameters should happen here. Should further tuning be explored? Or how should tuning be adjusted when fitting data like this in the future. This would be a good section to describe what the best parameters were for each model type. Could include a discussion comparing any systematic differences in performance between model types or recipes. If variations in recipes were used to explore predictive importance of certain variables, then it should be discussed here. The section will likely end with the selection of the final/winning model (provide your reasoning). Was it surprising or not surprising that this particular model won? Explain.</p>
+<p>Although the boosted tree model and random forest model overlap within two standard errors of eachother, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting.</p>
 </section>
 <section id="final-model-analysis" class="level4">
 <h4 class="anchored" data-anchor-id="final-model-analysis"><strong>Final Model Analysis</strong></h4>
+<p>I assessed the final model using RMSE along with Mean Average Error (MAE), Mean Absolute Percentage Error (MAPE), and the coefficient of determination (<span class="math inline">\(R^2\)</span>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="tbl-final-metrics" class="anchored">
+<table class="table table-sm table-striped small">
+<caption>Table&nbsp;5: Metrics of Final Random Forest Model</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">Estimator</th>
+<th style="text-align: right;">Estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">rmse</td>
+<td style="text-align: left;">standard</td>
+<td style="text-align: right;">3.8920</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mae</td>
+<td style="text-align: left;">standard</td>
+<td style="text-align: right;">1.8470</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">mape</td>
+<td style="text-align: left;">standard</td>
+<td style="text-align: right;">0.0923</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rsq</td>
+<td style="text-align: left;">standard</td>
+<td style="text-align: right;">0.3571</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>The RMSE is greater than expected as compared to the resampled RMSE, meaning it performed worse. Despite this, it still performed significantly better than the null model so the predictive model has some promise. Our MAE means that on average we are 1.847 years away from the actual release year. The MAPE means that the average difference between our predicted year and the actual year is 9.23%. The low <span class="math inline">\(R^2\)</span> means the model and the data correlate very little. This isn’t necessarily a bad thing it just means the model doesn’t exaplin much of the target variable’s variance around the mean.</p>
+<div id="fig-final_pred_zoom" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/final_pred_zoom.png" class="img-fluid figure-img"></p>
+<figcaption class="figure-caption">Figure&nbsp;6: Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)</figcaption>
+</figure>
+</div>
 <p>This is where you fit your final/winning model to the testing data. Assess the final model’s performance with at least the metric used to determine the winning model, but it is also advisable to use other performance metrics (especially ones that might be easier to communicate/understand). Should include an exploration of predictions vs the true values (graph) or a confusion matrix (table). Remember to consider the scale of your outcome variable at this time — did you transform the target variable? If a transformation was used, then you should consider conducting analyses on both the original and transformed scale of the target variable. Is the model any good? It might be the best of the models you tried, but does the effort of building a predictive model really pay off — is it that much better than a baseline/null model? Were there any features of the model you selected that make it the best (e.g.&nbsp;fits nonlinearity well)?</p>
 </section>
 <section id="conclusion" class="level4">
@@ -522,12 +571,18 @@ Github Repo Link
 <div id="fig-fact_count" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/fact_count.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;6: Factor Variable Observation Counts</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;7: Factor Variable Observation Counts</figcaption>
 </figure>
 </div>
 </section>
 <section id="appendix-extras-if-needed" class="level4">
 <h4 class="anchored" data-anchor-id="appendix-extras-if-needed"><strong>Appendix: extras — if needed</strong></h4>
+<div id="fig-final_pred" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/final_pred.png" class="img-fluid figure-img"></p>
+<figcaption class="figure-caption">Figure&nbsp;8: Predicted Values vs Estimated Values of Target Variable Album Year</figcaption>
+</figure>
+</div>
 </section>
 </section>
 

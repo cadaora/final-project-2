@@ -25,6 +25,7 @@ library(here)
 
 #load songs
 songs <- read_rds("data/songs.rds")
+
 ```
 
 ::: {.callout-tip icon="false"}
@@ -164,6 +165,24 @@ Although the boosted tree model and random forest model overlap within two stand
 
 #### **Final Model Analysis**
 
+I assessed the final model using RMSE along with Mean Average Error (MAE), Mean Absolute Percentage Error (MAPE), and the coefficient of determination ($R^2$).
+
+```{r, include=FALSE, cache=FALSE}
+read_chunk(here('scripts/6_assess_final_model.R'))
+```
+
+```{r}
+#| label: tbl-final-metrics
+#| tbl-cap: Metrics of Final Random Forest Model
+```
+
+The RMSE is greater than expected as compared to the resampled RMSE, meaning it performed worse. Despite this, it still performed significantly better than the null model so the predictive model has some promise. Our MAE means that on average we are 1.847 years away from the actual release year. The MAPE means that the average difference between our predicted year and the actual year is 9.23%. The low $R^2$ means the model and the data correlate very little. This isn't necessarily a bad thing it just means the model doesn't exaplin much of the target variable's variance around the mean.
+
+
+![Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)](figures/final_pred_zoom.png){#fig-final_pred_zoom}
+
+Does pretty alright, features of random forest that make it best?
+
 This is where you fit your final/winning model to the testing data. Assess the final model’s performance with at least the metric used to determine the winning model, but it is also advisable to use other performance metrics (especially ones that might be easier to communicate/understand). Should include an exploration of predictions vs the true values (graph) or a confusion matrix (table). Remember to consider the scale of your outcome variable at this time — did you transform the target variable? If a transformation was used, then you should consider conducting analyses on both the original and transformed scale of the target variable. Is the model any good? It might be the best of the models you tried, but does the effort of building a predictive model really pay off — is it that much better than a baseline/null model? Were there any features of the model you selected that make it the best (e.g. fits nonlinearity well)?
 
 #### **Conclusion**
@@ -183,3 +202,5 @@ A place to share complex and important technical steps that may highly impact ex
 ![Factor Variable Observation Counts](figures/fact_count.png){#fig-fact_count}
 
 #### **Appendix: extras — if needed**
+
+![Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)](figures/final_pred.png){#fig-final_pred}
