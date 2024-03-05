@@ -119,11 +119,11 @@ This project deals with a regression problem. I used null, ridge, lasso, K neare
 
 For the two linear based models I tuned the penalty term. For KNN the amount of neighbors used was tuned. For the random forest model, the number of sampled predictors and number of data points to split were tuned. The same paramaters were tuned for the boosted tree model along with the learning rate which determines the influence of each added tree.
 
-Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling I used V-fold cross-validation with 10 folds and 5 repeats.
+Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling I used V-fold cross-validation with 10 folds and 5 repeats. This means the training data is split into 10 sets. One of those sets will be used to evaluate performance while the rest will be used to train the data. This process is then repeated this process 5 times. I'm using this to prevent over-fitting and improve the models.
 
-Recipe variations
+The recipe used by the linear and tree-based models uses mode to impute album_type. This means that the NA values will be replaced by the most common level. All predictors were centered and scaled and variables with zero variance were filtered out. The recipe for KNN was similar except for the imputation step which imputes using KNN. In order to explore the relationship between genre and audio feature variables, an alternative recipe including interaction terms was created. I theorized that perhaps some information about year was carried in audio attributes and their genre. For example, perhaps rock music increases in speechiness over time while other genres decrease.
 
-Should cover the data splitting procedure and clearly identify what type of prediction problem it is. State and describe the model types you will be fitting. Describe any parameters that will be tuned. Describe what recipes will be used. Describe the resampling technique used. In some cases an extended discussion about recipe variations might be useful. Especially if students are using recipe variation to try and explore the predictive importance of certain variables. Explain the metric that will be used to compare and ultimately used to select a final model.
+The metric I will use to compare models is root mean squared error (RMSE) which will measure the accuracy of each model. The RMSE signifies on average how much the predicted values differ from the actual values.
 
 #### **Model Building & Selection Results**
 
