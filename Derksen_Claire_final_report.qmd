@@ -86,7 +86,7 @@ For this project, I used the Free Music Archive (FMA) data set which contains da
 
 ![Album Year Distribution](figures/year_dist.png){#fig-year_dist}
 
-The target variable is the year of a track's album release. The data has a strong left skew as seen in @fig-year_dist. @tbl-skim-num reveals that half of the tracks in the data set were released between 2008 and 2010. Because of this, its very important that the data is split using statified sampling so that the training and test set have similar distributions.
+The target variable is the year of a track's album release. The data has a strong left skew as seen in @fig-year_dist. Similarly, @tbl-skim-num reveals that half of the tracks in the data set were released between 2008 and 2010. Because of this, its very important that the data is split using statified sampling so that the training and test set have similar distributions.
 
 ```{r, include=FALSE, cache=FALSE}
 
@@ -104,8 +104,11 @@ read_chunk(here('scripts/0b_quality_analysis.R'))
 #| tbl-cap: Numeric Variable Distributions and Missingness
 ```
 
+@tbl-skim-fact shows that only variable with any missingness is the type of album (`album_type`). I decided to replace this with the mode in the recipe.
 
-Further exploration such as exploring relationships and transformations should be conducted on either a standalone dataset used only for an EDA or some portion of the training dataset from the initial split (can put it back into the training set when building models). Data from the final testing dataset (performance dataset) should not be used for this. This is a key step in feature engineering. A thorough **Exploratory Data Analysis** might be called for, especially if the data is completely new to you, but make sure it is not completed on the entire dataset! Such an EDA could be put in an appendix and only a short summary could be discussed in this section.
+![Spline vs Linear Models for Numeric Predictor Variables](figures/num_spline.png){#fig-num_spline}
+
+In preparation for feature engineering I checked if any numeric variables would benefit from using splines in the recipe. As shown in @fig-num_spline, none of the variables seemed to fit the spline significantly better than the linear model. 
 
 #### **Methods**
 

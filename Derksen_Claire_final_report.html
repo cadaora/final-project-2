@@ -130,7 +130,7 @@ Github Repo Link
 <figcaption class="figure-caption">Figure&nbsp;1: Album Year Distribution</figcaption>
 </figure>
 </div>
-<p>The target variable is the year of a track’s album release. The data has a strong left skew as seen in <a href="#fig-year_dist">Figure&nbsp;1</a> with half of the track being released between 2008 and 2010. Because of this, its very important that the data is split using statified sampling so that the training and test set don’t end up with more ourliers than the other.</p>
+<p>The target variable is the year of a track’s album release. The data has a strong left skew as seen in <a href="#fig-year_dist">Figure&nbsp;1</a>. Similarly, <a href="#tbl-skim-num">Table&nbsp;2</a> reveals that half of the tracks in the data set were released between 2008 and 2010. Because of this, its very important that the data is split using statified sampling so that the training and test set have similar distributions.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="tbl-skim-fact" class="anchored">
@@ -352,7 +352,14 @@ Github Repo Link
 </div>
 </div>
 </div>
-<p>At minimum the response variable should be explored and analyzed in detail. Along with an inspection of the data for missingness and severe class imbalance of categorical data. The previous analyses should be conducted on the entire dataset.</p>
+<p><a href="#tbl-skim-fact">Table&nbsp;1</a> shows that only variable with any missingness is the type of album (<code>album_type</code>). I decided to replace this with the mode in the recipe.</p>
+<div id="fig-num_spline" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/num_spline.png" class="img-fluid figure-img"></p>
+<figcaption class="figure-caption">Figure&nbsp;2: Spline vs Linear Models for Numeric Predictor Variables</figcaption>
+</figure>
+</div>
+<p>In preparation for feature engineering I checked if any numeric variables would benefit from using splines in the recipe. (as shown in) None of the variables seemed to fit the spline any better than the linear model.</p>
 <p>Further exploration such as exploring relationships and transformations should be conducted on either a standalone dataset used only for an EDA or some portion of the training dataset from the initial split (can put it back into the training set when building models). Data from the final testing dataset (performance dataset) should not be used for this. This is a key step in feature engineering. A thorough <strong>Exploratory Data Analysis</strong> might be called for, especially if the data is completely new to you, but make sure it is not completed on the entire dataset! Such an EDA could be put in an appendix and only a short summary could be discussed in this section.</p>
 </section>
 <section id="methods" class="level4">

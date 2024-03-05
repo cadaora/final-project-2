@@ -10,6 +10,8 @@ library(splines)
 
 songs <- read_rds("data/songs.rds")
 
+song_train <- read_rds("data/song_train.rds")
+
 # target variable analysis
 ##----target-distribution----
 year_dist<- songs %>%
@@ -43,34 +45,39 @@ skimr::skim_without_charts(songs) %>%
   mutate(mutate(across(where(is.numeric), ~ round(.x, digits = 2)))) %>%
   kable(col.names = c("Variable", "# Missing", "Mean", "SD", "Min", "P25", "Median", "P75", "Max"))
 
-##----predictor variables analysis----
+##----num-pred-analysis----
 
-
-numerics <- songs %>%
+numerics <- song_train %>%
   select(where(is.numeric))
-
-factors <- songs %>%
-  select(!where(is.numeric))
 
 df1 <- numerics %>%
   gather(-album_year, key="var", value = "value")
 
-df2 <- factors %>%
-  gather(key="var", value = "value")
-
-ggplot(df1, aes(y = album_year, x = value)) +
-  geom_point(alpha = 0.3) +
-  geom_smooth(method = "lm",
-              se = FALSE) +
+num_spline <- ggplot(df1, aes(y = album_year, x = value)) +
+  geom_point(alpha = 0.1) +
   geom_smooth(
     method = "lm",
     formula = y ~ ns(x, df = 5),
     se = FALSE,
     color = "red"
   ) +
-  ylim(c(1950,2015)) +
+  geom_smooth(method = "lm",
+              se = FALSE) +
+
+  ylim(c(1980,2015)) +
   facet_wrap(~var, scales = "free") +
-  theme_bw()
+  theme_bw() +
+  labs(title = "Numeric Variables and Album Year Spline vs Linear",
+       y = "Album Year",
+       x = NULL)
+
+ggsave(num_spline, file = here("figures/num_spline.png"), scale = 2)
+##----fact-pred-analysis----
+factors <- song_train %>%
+  select(!where(is.numeric))
+
+df2 <- factors %>%
+  gather(key="var", value = "value")
 
 ggplot(df2, aes(x = value)) +
   geom_bar() +
