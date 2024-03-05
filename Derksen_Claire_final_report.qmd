@@ -19,6 +19,7 @@ citation-location: margin
 ```{r}
 #load packages
 library(tidyverse)
+library(tidymodels)
 library(knitr)
 library(here)
 
@@ -91,10 +92,7 @@ For this project, I used the Free Music Archive (FMA) data set which contains da
 The target variable is the year of a track's album release. The data has a strong left skew as seen in @fig-year_dist. Similarly, @tbl-skim-num reveals that half of the tracks in the data set were released between 2008 and 2010. Because of this, its very important that the data is split using statified sampling so that the training and test set have similar distributions.
 
 ```{r, include=FALSE, cache=FALSE}
-
-
 read_chunk(here('scripts/0b_quality_analysis.R'))
-
 ```
 
 ```{r}
@@ -127,10 +125,29 @@ The metric I will use to compare models is root mean squared error (RMSE) which 
 
 #### **Model Building & Selection Results**
 
-Using RMSE I compared the models in order to determine a final model.
-Should reiterate the metric that will be used to compare models and determine which will be the final/winning model. Include a table of the best performing model results. Review and analysis of tuning parameters should happen here. Should further tuning be explored? Or how should tuning be adjusted when fitting data like this in the future. This would be a good section to describe what the best parameters were for each model type. Could include a discussion comparing any systematic differences in performance between model types or recipes. If variations in recipes were used to explore predictive importance of certain variables, then it should be discussed here. The section will likely end with the selection of the final/winning model (provide your reasoning). Was it surprising or not surprising that this particular model won? Explain.
+```{r, include=FALSE, cache=FALSE}
+read_chunk(here('scripts/4_model_analysis.R'))
+```
 
-KNN was expected to be bad because it is sensitive to outliers
+```{r, load-fits}
+
+```
+
+```{r}
+#| label: tbl-eval-rmse
+#| tbl-cap: RMSE of Models after Resampling
+```
+
+Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn't perform any different than the standard models. Suprisingly, in the case of KNN it did significantly better without the interaction terms. It's likely the large amount of parameters caused overfitting. I didn't expect KNN to perform best because it would be sensitive to outliers in the training data.
+
+Because the tree-based did significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus analysis of tuning parameters on them.
+
+![Random Forest RMSE During Tuning](figures/rf_tune.png){#fig-rf_tune width="602"}
+
+![Boosted Tree RMSE During Tuning](figures/bt_tune.png){#fig-bt_tune width="533"}
+
+Further could be done but i dont wanna
+Should reiterate the metric that will be used to compare models and determine which will be the final/winning model. Include a table of the best performing model results. Review and analysis of tuning parameters should happen here. Should further tuning be explored? Or how should tuning be adjusted when fitting data like this in the future. This would be a good section to describe what the best parameters were for each model type. Could include a discussion comparing any systematic differences in performance between model types or recipes. If variations in recipes were used to explore predictive importance of certain variables, then it should be discussed here. The section will likely end with the selection of the final/winning model (provide your reasoning). Was it surprising or not surprising that this particular model won? Explain.
 
 #### **Final Model Analysis**
 
@@ -154,4 +171,4 @@ A place to share complex and important technical steps that may highly impact ex
 
 #### **Appendix: extras — if needed**
 
-Add as many appendices as needed.
+

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Claire Derksen">
-<meta name="dcterms.date" content="2024-03-04">
+<meta name="dcterms.date" content="2024-03-05">
 
 <title>Predicting Year Released from Song Features: A Comparative Study of Regression Models</title>
 <style>
@@ -67,7 +67,7 @@ Data Science 2 with R (STAT 301-2)</p><p></p>
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">March 4, 2024</p>
+      <p class="date">March 5, 2024</p>
     </div>
   </div>
   
@@ -366,13 +366,93 @@ Github Repo Link
 <p>This project deals with a regression problem. I used null, ridge, lasso, K nearest neighbors, random forest, boosted tree models. The ridge and lasso models both add a penalty to standard linear regression however they differ in mixture. KNN models which works by calculating the distance between a numerical value and its nearest neighbors. The random forest and boosted tree model are both decision tree based methods but boosted tree is able to gradually improve the tree by sequentially adding trees.</p>
 <p>For the two linear based models I tuned the penalty term. For KNN the amount of neighbors used was tuned. For the random forest model, the number of sampled predictors and number of data points to split were tuned. The same paramaters were tuned for the boosted tree model along with the learning rate which determines the influence of each added tree.</p>
 <p>Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling I used V-fold cross-validation with 10 folds and 5 repeats. This means the training data is split into 10 sets. One of those sets will be used to evaluate performance while the rest will be used to train the data. This process is then repeated this process 5 times. I’m using this to prevent over-fitting and improve the models.</p>
-<p>The recipe used by the linear and tree-based models uses mode to impute album_type. This means that the NA values will be replaced by the most common level. All predictors were centered and scaled and variables with zero variance were filtered out. The recipe for KNN was similar except for the imputation step which imputes using KNN. In order to explore the relationship between genre and audio feature variables, an alternative recipe including interaction terms was created. I theorized that perhaps some information about year was carried in audio attributes and their genre. For example, perhaps rock music increases in speechiness over time while other genres decrease.</p>
+<p>The recipe used by all models used KNN to impute album_type. All predictors were centered and scaled and variables with zero variance were filtered out. In order to explore the relationship between genre and audio feature variables, an alternative recipe including interaction terms was created. I theorized that perhaps some information about year was carried in audio attributes and their genre. For example, perhaps rock music increases in speechiness over time while other genres decrease.</p>
 <p>The metric I will use to compare models is root mean squared error (RMSE) which will measure the accuracy of each model. The RMSE signifies on average how much the predicted values differ from the actual values.</p>
 </section>
 <section id="model-building-selection-results" class="level4">
 <h4 class="anchored" data-anchor-id="model-building-selection-results"><strong>Model Building &amp; Selection Results</strong></h4>
+<div class="cell">
+<div class="cell-output-display">
+<div id="tbl-eval-rmse" class="anchored">
+<table class="table table-sm table-striped small">
+<caption>Table&nbsp;3: RMSE of Models after Resampling</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">Standard Error</th>
+<th style="text-align: right;">n</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">null</td>
+<td style="text-align: right;">4.626</td>
+<td style="text-align: right;">0.172</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lasso</td>
+<td style="text-align: right;">4.459</td>
+<td style="text-align: right;">0.165</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">alt_lasso</td>
+<td style="text-align: right;">4.462</td>
+<td style="text-align: right;">0.152</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ridge</td>
+<td style="text-align: right;">4.457</td>
+<td style="text-align: right;">0.165</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">alt_ridge</td>
+<td style="text-align: right;">4.429</td>
+<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">knn</td>
+<td style="text-align: right;">4.170</td>
+<td style="text-align: right;">0.150</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">alt_knn</td>
+<td style="text-align: right;">4.429</td>
+<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">rf</td>
+<td style="text-align: right;">3.409</td>
+<td style="text-align: right;">0.099</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">bt</td>
+<td style="text-align: right;">3.724</td>
+<td style="text-align: right;">0.104</td>
+<td style="text-align: right;">50</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn’t perform any different than the standard models. Suprisingly, in the case of KNN it did significantly better without the interaction terms. It’s likely the large amount of parameters caused overfitting. I didn’t expect KNN to perform best because it would be sensitive to outliers in the training data.</p>
+<p>Because the random forest did significantly better than any non-tree-based models (not within 2 standard errors) and was simpler than the boosted forest model, I decided to focus analysis of tuning parameters on it.</p>
+<div id="fig-rf_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/rf_tune.png" class="img-fluid figure-img" width="602"></p>
+<figcaption class="figure-caption">Figure&nbsp;3: Random Forest RMSE During Tuning</figcaption>
+</figure>
+</div>
 <p>Should reiterate the metric that will be used to compare models and determine which will be the final/winning model. Include a table of the best performing model results. Review and analysis of tuning parameters should happen here. Should further tuning be explored? Or how should tuning be adjusted when fitting data like this in the future. This would be a good section to describe what the best parameters were for each model type. Could include a discussion comparing any systematic differences in performance between model types or recipes. If variations in recipes were used to explore predictive importance of certain variables, then it should be discussed here. The section will likely end with the selection of the final/winning model (provide your reasoning). Was it surprising or not surprising that this particular model won? Explain.</p>
-<p>KNN was expected to be bad because it is sensitive to outliers</p>
 </section>
 <section id="final-model-analysis" class="level4">
 <h4 class="anchored" data-anchor-id="final-model-analysis"><strong>Final Model Analysis</strong></h4>
@@ -395,13 +475,18 @@ Github Repo Link
 <div id="fig-fact_count" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/fact_count.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;3: Factor Variable Observation Counts</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;4: Factor Variable Observation Counts</figcaption>
 </figure>
 </div>
 </section>
 <section id="appendix-extras-if-needed" class="level4">
 <h4 class="anchored" data-anchor-id="appendix-extras-if-needed"><strong>Appendix: extras — if needed</strong></h4>
-<p>Add as many appendices as needed.</p>
+<div id="fig-bt_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/bt_tune.png" class="img-fluid figure-img" width="533"></p>
+<figcaption class="figure-caption">Figure&nbsp;5: Boosted Tree RMSE During Tuning</figcaption>
+</figure>
+</div>
 </section>
 </section>
 
