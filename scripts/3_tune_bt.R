@@ -33,8 +33,9 @@ bt_wflow <- workflow() %>%
 hardhat::extract_parameter_set_dials(bt_spec)
 
 # change hyperparameter ranges
-bt_params <- hardhat::extract_parameter_set_dials(bt_spec) %>% 
-  update(mtry = mtry(c(1, 14))) 
+bt_params <- hardhat::extract_parameter_set_dials(bt_spec) %>%
+  update(mtry = mtry(c(1,14))) %>%
+  update(learn_rate = learn_rate(c(-0.4,0))) #values less than -1 caused errors
 
 # build tuning grid
 bt_grid <- grid_regular(bt_params, levels = 5)

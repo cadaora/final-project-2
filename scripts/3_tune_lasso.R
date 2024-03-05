@@ -21,6 +21,7 @@ lasso_spec <-
   linear_reg(penalty = tune(), mixture = 1) %>% 
   set_engine("glmnet") %>% 
   set_mode("regression")
+
 # define workflows ----
 lasso_wflow <- workflow() %>%
   add_model(lasso_spec) %>%
@@ -30,10 +31,12 @@ lasso_wflow <- workflow() %>%
 hardhat::extract_parameter_set_dials(lasso_spec)
 
 # change hyperparameter ranges
-lasso_params <- hardhat::extract_parameter_set_dials(lasso_spec)
+lasso_params <- hardhat::extract_parameter_set_dials(lasso_spec)  %>% 
+  update(penalty = penalty(range = c(-10,-0.25)))
 
 # build tuning grid
 lasso_grid <- grid_regular(lasso_params, levels = 5)
+  
 
 ## fit to resample
 #parallel processing
