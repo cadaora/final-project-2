@@ -159,7 +159,6 @@ Both lasso models and both ridge models landed on the same penalty as their resp
 
 
 As seen in @tbl-eval-rmse, the alternative model performed significantly better than the standard model. This suggest some useful information is was gathered from the splines or the interaction term. For the standard model, 15 was the ideal number of neighbors while for the alternative model it was 8. However, increasing the number of nearest neighbors in the standard model likely wouldn't lead to much improvement as it seems to be leveling off.
-
 Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus most of the tuning parameter analysis on them.
 
 ![Random Forest RMSE During Tuning](figures/rf_tune.png){#fig-rf_tune width="602"}

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Claire Derksen">
-<meta name="dcterms.date" content="2024-03-05">
+<meta name="dcterms.date" content="2024-03-06">
 
 <title>Predicting Year Released from Song Features: A Comparative Study of Regression Models</title>
 <style>
@@ -69,7 +69,7 @@ Data Science 2 with R (STAT 301-2)</p><p></p>
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">March 5, 2024</p>
+      <p class="date">March 6, 2024</p>
     </div>
   </div>
   
@@ -459,7 +459,7 @@ Github Repo Link
 </div>
 </div>
 </div>
-<p>Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn’t perform any different than the standard models. Suprisingly, in the case of KNN it did significantly better without the interaction terms. It’s likely the large amount of interaction parameters caused overfitting. It’s unsurprising that the tree-based models performed best. I didn’t expect KNN to perform best because it would be sensitive to outliers in the training data. Additionally, an advantage of the tree-based models is that they’re more flexible than the linear models.</p>
+<p>Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn’t perform any different than the standard models. It’s unsurprising that the tree-based models performed best. I didn’t expect KNN to perform best because it would be sensitive to outliers in the training data. Additionally, an advantage of the tree-based models is that they’re more flexible than the linear models.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="tbl-linear-penalty" class="anchored">
@@ -497,24 +497,29 @@ Github Repo Link
 <div id="fig-knn_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/knn_tune.png" height="536" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;4: KNN Models’ RMSE Performance vs # Nearest Neighbors</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;4: KNN Neighbors Tuning</figcaption>
 </figure>
 </div>
-<p>Both KNN models performed best at 15 neighbors. As seen in <a href="#fig-knn_tune">Figure&nbsp;4</a>, increasing the number of nearest neighbors likely wouldn’t lead to much improvement as it seems to be leveling off.</p>
-<p>Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus most of the tuning parameter analysis on them.</p>
+<div id="fig-alt_knn_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/alt_knn_tune.png" height="536" class="figure-img"></p>
+<figcaption class="figure-caption">Figure&nbsp;5: Alternative KNN Neighbors Tuning</figcaption>
+</figure>
+</div>
+<p>As seen in <a href="#tbl-eval-rmse">Table&nbsp;3</a>, the alternative model performed significantly better than the standard model. This suggest some useful information is was gathered from the splines or the interaction term. For the standard model, 15 was the ideal number of neighbors while for the alternative model it was 8. However, increasing the number of nearest neighbors in the standard model likely wouldn’t lead to much improvement as it seems to be leveling off. Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus most of the tuning parameter analysis on them.</p>
 <div id="fig-rf_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/rf_tune.png" class="img-fluid figure-img" width="602"></p>
-<figcaption class="figure-caption">Figure&nbsp;5: Random Forest RMSE During Tuning</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;6: Random Forest RMSE During Tuning</figcaption>
 </figure>
 </div>
 <div id="fig-bt_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/bt_tune.png" width="533" height="700" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;6: Boosted Tree RMSE During Tuning</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;7: Boosted Tree RMSE During Tuning</figcaption>
 </figure>
 </div>
-<p><a href="#fig-rf_tune">Figure&nbsp;5</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune">Figure&nbsp;6</a> shows that similarly, the boosted tree model performed best with 14 predictors and a minimal node size of 2. At a learning rate of 0.501 the model performed best. We also see that the 0.501 rate and size 2 node model continues to improve significantly as predictors increase. This contrasts with the size 2 random forest node model which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors the boosted tree model could possibly surpass the random forest model.</p>
+<p><a href="#fig-rf_tune">Figure&nbsp;6</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune">Figure&nbsp;7</a> shows that similarly, the boosted tree model performed best with 14 predictors and a minimal node size of 2. At a learning rate of 0.501 the model performed best. We also see that the 0.501 rate and size 2 node model continues to improve significantly as predictors increase. This contrasts with the size 2 random forest node model which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors the boosted tree model could possibly surpass the random forest model.</p>
 <p>Although the boosted tree model and random forest model overlap within two standard errors of eachother, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting.</p>
 </section>
 <section id="final-model-analysis" class="level4">
@@ -562,10 +567,10 @@ Github Repo Link
 <div id="fig-final_pred_zoom" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/final_pred_zoom.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;7: Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;8: Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)</figcaption>
 </figure>
 </div>
-<p>As seen in <a href="#fig-final_pred_zoom">Figure&nbsp;7</a>, the predicted values and true values do are somewhat similar. From this we can conclude the final random forest model does moderately well. I believe the simplicity versatility of the model is a huge benefit.</p>
+<p>As seen in <a href="#fig-final_pred_zoom">Figure&nbsp;8</a>, the predicted values and true values do are somewhat similar. From this we can conclude the final random forest model does moderately well. I believe the simplicity versatility of the model is a huge benefit.</p>
 </section>
 <section id="conclusion" class="level4">
 <h4 class="anchored" data-anchor-id="conclusion"><strong>Conclusion</strong></h4>
@@ -580,7 +585,7 @@ Github Repo Link
 <div id="fig-fact_count" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/fact_count.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;8: Factor Variable Observation Counts</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;9: Factor Variable Observation Counts</figcaption>
 </figure>
 </div>
 </section>
@@ -589,31 +594,31 @@ Github Repo Link
 <div id="fig-ridge_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/ridge_tune.png" class="img-fluid figure-img" width="600"></p>
-<figcaption class="figure-caption">Figure&nbsp;9: Ridge Model Penalty Tuning</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;10: Ridge Model Penalty Tuning</figcaption>
 </figure>
 </div>
 <div id="fig-alt_ridge_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/alt_ridge_tune.png" class="img-fluid figure-img" width="602"></p>
-<figcaption class="figure-caption">Figure&nbsp;10: Alternative Ridge Model Penalty Tuning</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;11: Alternative Ridge Model Penalty Tuning</figcaption>
 </figure>
 </div>
 <div id="fig-lasso_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/lasso_tune.png" class="img-fluid figure-img" width="600"></p>
-<figcaption class="figure-caption">Figure&nbsp;11: Lasso Model Penalty Tuning</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;12: Lasso Model Penalty Tuning</figcaption>
 </figure>
 </div>
 <div id="fig-alt_lasso_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/alt_lasso_tune.png" class="img-fluid figure-img" width="602"></p>
-<figcaption class="figure-caption">Figure&nbsp;12: Alternative Lasso Model Penalty Tuning</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;13: Alternative Lasso Model Penalty Tuning</figcaption>
 </figure>
 </div>
 <div id="fig-final_pred" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/final_pred.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;13: Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;14: Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)</figcaption>
 </figure>
 </div>
 </section>
