@@ -88,3 +88,37 @@ fact_count <- ggplot(df2, aes(x = value)) +
        x = NULL,
        y = "Count")
 ggsave(fact_count, file = here("figures/fact_count.png"))
+
+##----genre-distributions----
+genre_num <- song_train %>%
+  select(where(is.numeric), track_genre_top)
+
+df3 <- genre_num %>%
+  gather(-track_genre_top, key="var", value = "value")
+
+num_genre <- ggplot(df3, aes(x = value, fill = track_genre_top)) +
+  geom_density() +
+  facet_wrap(~var, scales = "free") +
+  theme_bw()
+
+##----genre-year-nums----
+acoustic_year_genre <- song_train %>%
+  group_by(album_year, track_genre_top) %>%
+  summarize(track_duration = mean(track_duration),
+             acousticness = mean(acousticness),
+             danceability = mean(danceability),
+             energy = mean(energy),
+             liveness = mean(liveness),
+             speechiness = mean(speechiness),
+             tempo = mean(tempo),
+             valence = mean(valence),
+             track_char = mean(track_char)) %>%
+  ggplot(aes(album_year, acousticness)) +
+  geom_line() +
+  scale_x_continuous(limits = c(1995,2015)) +
+  facet_wrap(~track_genre_top) +
+  labs(title = "Acousticness Over Time by Genre",
+       x = "Album Year",
+       y = "Acousticness")
+
+ggsave(acoustic_year_genre, file = "figures/acoustic_year_genre.png", height = 6,width = 10)

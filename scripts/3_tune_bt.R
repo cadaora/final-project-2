@@ -13,7 +13,7 @@ tidymodels_prefer()
 song_folds <-read_rds(here("data/song_folds.rds"))
 
 # load pre-processing/feature engineering/recipe
-load(here("results/song_rec1.rda"))
+load(here("results/song_rec2.rda"))
 # model specifications ----
 
 bt_spec <- boost_tree(mode = "regression",

@@ -64,6 +64,19 @@ bind_rows(best_pen_lm(lasso_tuned, "lasso"),
     .default = "0.00205"
   )) %>%
   kable(col.names = c("Model", "Penalty"))
+##----fig-ridge-penalty----
+ridge_tune <- autoplot(ridge_tuned, metric = "rmse") +
+  labs(title = "Ridge Tuning",
+       y = "RMSE") +
+  theme_minimal() 
+
+alt_ridge_tune <- autoplot(alt_ridge_tuned, metric = "rmse") +
+  labs(title = "Alternative Ridge Tuning",
+       y = "RMSE") +
+  theme_minimal() 
+
+ggsave(ridge_tune, file = "figures/ridge_tune.png", scale = 2)
+ggsave(alt_ridge_tune, file = "figures/alt_ridge_tune.png", scale = 2)
 ##----knn-n----
 best_n_lm <- function(mod,name) { 
   show_best(

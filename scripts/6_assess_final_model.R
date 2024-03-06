@@ -26,6 +26,7 @@ song_test %>%
   song_metrics(truth = album_year, estimate = .pred) %>%
   kable(col.names = c("Metric", "Estimator", "Estimate"), digits = 4)
 ##----fig=final-pred---
+
 final_pred <- song_test %>%
   bind_cols(predict(rf_fit, 
                     song_test)) %>%
@@ -36,6 +37,7 @@ final_pred <- song_test %>%
   coord_obs_pred() +
   theme_minimal()
 ggsave(final_pred, file = "figures/final_pred.png", scale = 1.75)
+
 ##----fig-final-pred-zoom---
 final_pred_zoom <- song_test %>%
   bind_cols(predict(rf_fit, 

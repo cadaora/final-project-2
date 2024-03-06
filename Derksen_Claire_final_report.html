@@ -124,8 +124,9 @@ Github Repo Link
 <h2 class="anchored" data-anchor-id="introduction"><strong>Introduction</strong></h2>
 <p>The goal of this project is to predict what year a song was released using various regression models. This is an unique exploration because the model cannot directly listen to the song. Humans can be quite good at this task when directly listening so I wonder how a model would compare. Different genres have increased and decreased in popularity over time. The exploration could also reveal any general trends in audio attributes of songs over time.</p>
 <div class="page-columns page-full"><p>For this project, I used the Free Music Archive (FMA) data set which contains data on 106,574 different tracks.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The data set includes many audio features such as energy or danceability which were provided by Echonest (now Spotify).</p><div class="no-row-height column-margin column-container"><li id="fn1"><p><sup>1</sup>&nbsp;<a href="https://github.com/mdeff/fma/tree/master">FMA: A Dataset For Music Analysis</a></p></li></div></div>
-<section id="data-overview" class="level4">
-<h4 class="anchored" data-anchor-id="data-overview"><strong>Data Overview</strong></h4>
+</section>
+<section id="data-overview" class="level2">
+<h2 class="anchored" data-anchor-id="data-overview"><strong>Data Overview</strong></h2>
 <div id="fig-year_dist" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/year_dist.png" class="img-fluid figure-img"></p>
@@ -361,16 +362,21 @@ Github Repo Link
 <figcaption class="figure-caption">Figure&nbsp;2: Spline vs Linear Models for Numeric Predictor Variables</figcaption>
 </figure>
 </div>
-<p>In preparation for feature engineering I checked if any numeric variables would benefit from using splines in the recipe. As shown in <a href="#fig-num_spline">Figure&nbsp;2</a>, none of the variables seemed to fit the spline significantly better than the linear model.</p>
+<p>In preparation for feature engineering I checked if any numeric variables would benefit from using splines in the recipe. From <a href="#fig-num_spline">Figure&nbsp;2</a>, I thought album_char, artist_char, and instrumentalness could benefit from using splines.</p>
+<div id="fig-acoustic_year_genre" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/acoustic_year_genre.png" class="img-fluid figure-img"></p>
+<figcaption class="figure-caption">Figure&nbsp;3: Average Acousticness Each Year by Genre</figcaption>
+</figure>
+</div>
 </section>
-<section id="methods" class="level4">
-<h4 class="anchored" data-anchor-id="methods"><strong>Methods</strong></h4>
+<section id="methods" class="level2">
+<h2 class="anchored" data-anchor-id="methods"><strong>Methods</strong></h2>
 <p>This project deals with a regression problem. I used null, ridge, lasso, K nearest neighbors, random forest, boosted tree models. The ridge and lasso models both add a penalty to standard linear regression however they differ in mixture. KNN models which works by calculating the distance between a numerical value and its nearest neighbors. The random forest and boosted tree model are both decision tree based methods but boosted tree is able to gradually improve the tree by sequentially adding trees.</p>
 <p>For the two linear based models I tuned the penalty term. For KNN the amount of neighbors used was tuned. For the random forest model, the number of sampled predictors and number of data points to split were tuned. The same paramaters were tuned for the boosted tree model along with the learning rate which determines the influence of each added tree.</p>
 <p>Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling I used V-fold cross-validation with 10 folds and 5 repeats. This means the training data is split into 10 sets. One of those sets will be used to evaluate performance while the rest will be used to train the data. This process is then repeated this process 5 times. I’m using this to prevent over-fitting and improve the models.</p>
 <p>The recipe used by all models used KNN to impute album_type. All predictors were centered and scaled and variables with zero variance were filtered out. In order to explore the relationship between genre and audio feature variables, an alternative recipe including interaction terms was created. I theorized that perhaps some information about year was carried in audio attributes and their genre. For example, perhaps rock music increases in speechiness over time while other genres decrease.</p>
 <p>The metric I will use to compare models is root mean squared error (RMSE) which will measure the accuracy of each model. The RMSE signifies on average how much the predicted values differ from the actual values.</p>
-</section>
 <section id="model-building-selection-results" class="level4">
 <h4 class="anchored" data-anchor-id="model-building-selection-results"><strong>Model Building &amp; Selection Results</strong></h4>
 <div class="cell">
@@ -484,24 +490,24 @@ Github Repo Link
 <div id="fig-knn_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/knn_tune.png" height="536" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;3: KNN Models’ RMSE Performance vs # Nearest Neighbors</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;4: KNN Models’ RMSE Performance vs # Nearest Neighbors</figcaption>
 </figure>
 </div>
-<p>Both KNN models performed best at 15 neighbors. As seen in <a href="#fig-knn_tune">Figure&nbsp;3</a>, increasing the number of nearest neighbors likely wouldn’t lead to much improvement as it seems to be leveling off.</p>
+<p>Both KNN models performed best at 15 neighbors. As seen in <a href="#fig-knn_tune">Figure&nbsp;4</a>, increasing the number of nearest neighbors likely wouldn’t lead to much improvement as it seems to be leveling off.</p>
 <p>Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus most of the tuning parameter analysis on them.</p>
 <div id="fig-rf_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/rf_tune.png" class="img-fluid figure-img" width="602"></p>
-<figcaption class="figure-caption">Figure&nbsp;4: Random Forest RMSE During Tuning</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;5: Random Forest RMSE During Tuning</figcaption>
 </figure>
 </div>
 <div id="fig-bt_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/bt_tune.png" width="533" height="700" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;5: Boosted Tree RMSE During Tuning</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;6: Boosted Tree RMSE During Tuning</figcaption>
 </figure>
 </div>
-<p><a href="#fig-rf_tune">Figure&nbsp;4</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune">Figure&nbsp;5</a> shows that similarly, the boosted tree model performed best with 14 predictors and a minimal node size of 2. At a learning rate of 0.501 the model performed best. We also see that the 0.501 rate and size 2 node model continues to improve significantly as predictors increase. This contrasts with the size 2 random forest node model which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors the boosted tree model could possibly surpass the random forest model.</p>
+<p><a href="#fig-rf_tune">Figure&nbsp;5</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune">Figure&nbsp;6</a> shows that similarly, the boosted tree model performed best with 14 predictors and a minimal node size of 2. At a learning rate of 0.501 the model performed best. We also see that the 0.501 rate and size 2 node model continues to improve significantly as predictors increase. This contrasts with the size 2 random forest node model which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors the boosted tree model could possibly surpass the random forest model.</p>
 <p>Although the boosted tree model and random forest model overlap within two standard errors of eachother, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting.</p>
 </section>
 <section id="final-model-analysis" class="level4">
@@ -549,38 +555,35 @@ Github Repo Link
 <div id="fig-final_pred_zoom" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/final_pred_zoom.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;6: Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;7: Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)</figcaption>
 </figure>
 </div>
-<p>This is where you fit your final/winning model to the testing data. Assess the final model’s performance with at least the metric used to determine the winning model, but it is also advisable to use other performance metrics (especially ones that might be easier to communicate/understand). Should include an exploration of predictions vs the true values (graph) or a confusion matrix (table). Remember to consider the scale of your outcome variable at this time — did you transform the target variable? If a transformation was used, then you should consider conducting analyses on both the original and transformed scale of the target variable. Is the model any good? It might be the best of the models you tried, but does the effort of building a predictive model really pay off — is it that much better than a baseline/null model? Were there any features of the model you selected that make it the best (e.g.&nbsp;fits nonlinearity well)?</p>
+<p>As seen in <a href="#fig-final_pred_zoom">Figure&nbsp;7</a>, the predicted values and true values do are somewhat similar. From this we can conclude the final random forest model does moderately well. I believe the simplicity versatility of the model is a huge benefit.</p>
 </section>
 <section id="conclusion" class="level4">
 <h4 class="anchored" data-anchor-id="conclusion"><strong>Conclusion</strong></h4>
-<p>State any conclusions or discoveries/insights. This is a great place for future work, new research questions, and next steps.</p>
+<p>The final model does moderately well. The models that seem to perform best with this data set are the tree-based models. I found that the genre interaction terms did not aid in the models performance. This would suggest that there isn’t much useful information carried in those interactions, however interactions between other variables could still be explored. Further tuning of random forest and boosted tree models could potentially improve the performance.</p>
 </section>
 <section id="references" class="level4">
 <h4 class="anchored" data-anchor-id="references"><strong>References</strong></h4>
 <p>Defferrard, M., Benzi, K., Vandergheynst, P., &amp; Bresson, X. (2017, September 5). FMA: A dataset for Music Analysis. arXiv.org. <a href="https://arxiv.org/abs/1612.01840" class="uri">https://arxiv.org/abs/1612.01840</a></p>
 </section>
-<section id="appendix-technical-info-if-needed" class="level4">
-<h4 class="anchored" data-anchor-id="appendix-technical-info-if-needed"><strong>Appendix: technical info — if needed</strong></h4>
-<p>A place to share complex and important technical steps that may highly impact explorations, but the details are too technical to share in main body of the report.</p>
-</section>
-<section id="appendix-eda-if-needed" class="level4">
-<h4 class="anchored" data-anchor-id="appendix-eda-if-needed"><strong>Appendix: EDA — if needed</strong></h4>
+<section id="appendix-eda" class="level4">
+<h4 class="anchored" data-anchor-id="appendix-eda"><strong>Appendix: EDA</strong></h4>
 <div id="fig-fact_count" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/fact_count.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;7: Factor Variable Observation Counts</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;8: Factor Variable Observation Counts</figcaption>
 </figure>
 </div>
 </section>
-<section id="appendix-extras-if-needed" class="level4">
-<h4 class="anchored" data-anchor-id="appendix-extras-if-needed"><strong>Appendix: extras — if needed</strong></h4>
+<section id="appendix-model-analysis" class="level4">
+<h4 class="anchored" data-anchor-id="appendix-model-analysis"><strong>Appendix: Model Analysis</strong></h4>
+<p><img src="figures/ridge_tune.png" id="fig-ridge_tune" class="img-fluid" alt="Ridge Model Penalty Tuning"> <img src="figures/ridge_tune.png" id="fig-ridge_tune" class="img-fluid" alt="Alternative Ridge Model Penalty Tuning"></p>
 <div id="fig-final_pred" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/final_pred.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;8: Predicted Values vs Estimated Values of Target Variable Album Year</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;9: Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)</figcaption>
 </figure>
 </div>
 </section>
