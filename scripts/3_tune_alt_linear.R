@@ -13,7 +13,7 @@ tidymodels_prefer()
 song_folds <-read_rds(here("data/song_folds.rds"))
 
 # load pre-processing/feature engineering/recipe
-load(here("results/song_rec_alt.rda"))
+load(here("results/song_rec_alt1.rda"))
 
 # model specifications ----
 # mixture = 1 specifies lasso; mixture = 0 for alt_ridge
@@ -29,11 +29,11 @@ alt_ridge_spec <-
 # define workflows ----
 alt_lasso_wflow <- workflow() %>%
   add_model(alt_lasso_spec) %>%
-  add_recipe(song_rec_alt)
+  add_recipe(song_rec_alt1)
 
 alt_ridge_wflow <- workflow() %>%
   add_model(alt_ridge_spec) %>%
-  add_recipe(song_rec_alt)
+  add_recipe(song_rec_alt1)
 # hyperparameter tuning values ----
 # check ranges for hyperparameters
 hardhat::extract_parameter_set_dials(alt_lasso_spec)

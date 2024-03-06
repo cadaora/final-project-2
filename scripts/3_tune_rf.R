@@ -28,7 +28,7 @@ rf_spec <-
 # define workflows ----
 rf_wflow <- workflow() %>%
   add_model(rf_spec) %>%
-  add_recipe(song_rec)
+  add_recipe(song_rec2)
 
 # hyperparameter tuning values ----
 # check ranges for hyperparameters

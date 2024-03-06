@@ -114,15 +114,17 @@ In preparation for feature engineering I checked if any numeric variables would 
 
 ![Average Acousticness Each Year by Genre](figures/acoustic_year_genre.png){#fig-acoustic_year_genre}
 
+In order to explore the relationship between genre and audio feature variables, I looked at averages over time across genre. I theorized that perhaps some information about year was carried in audio attributes and their genre. In @fig-acoustic_year_genre, I found that in some genres such as Rock, average acousticness steadily decreased over time while in Folk. From this I decided to add an interaction term between genre and acousticness.
+
 ## **Methods**
 
-This project deals with a regression problem. I used null, ridge, lasso, K nearest neighbors, random forest, boosted tree models. The ridge and lasso models both add a penalty to standard linear regression however they differ in mixture. KNN models which works by calculating the distance between a numerical value and its nearest neighbors. The random forest and boosted tree model are both decision tree based methods but boosted tree is able to gradually improve the tree by sequentially adding trees.
+This project deals with a regression problem. I used null, ridge, lasso, K nearest neighbors, random forest, boosted tree models. The ridge and lasso models both add a penalty to standard linear regression however they differ in mixture. KNN models which works by calculating the distance between a numerical value and its nearest neighbors. The random forest and boosted tree model are both decision tree based methods but boosted tree is able to gradually improve the tree by sequentially adding new trees.
 
 For the two linear based models I tuned the penalty term. For KNN the amount of neighbors used was tuned. For the random forest model, the number of sampled predictors and number of data points to split were tuned. The same paramaters were tuned for the boosted tree model along with the learning rate which determines the influence of each added tree.
 
 Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling I used V-fold cross-validation with 10 folds and 5 repeats. This means the training data is split into 10 sets. One of those sets will be used to evaluate performance while the rest will be used to train the data. This process is then repeated this process 5 times. I'm using this to prevent over-fitting and improve the models.
 
-The recipe used by all models used KNN to impute album_type. All predictors were centered and scaled and variables with zero variance were filtered out. In order to explore the relationship between genre and audio feature variables, an alternative recipe including interaction terms was created. I theorized that perhaps some information about year was carried in audio attributes and their genre. For example, perhaps rock music increases in speechiness over time while other genres decrease.
+All recipes used KNN to impute the missing album_type observations. All predictors were centered and scaled and variables with zero variance were filtered out. Both the feature engineered recipes used splines for album_char, artist_char, and instrumentalness. Only the feature engineered recipe for the non-tree-based models used the genre/acousticness interaction term.
 
 The metric I will use to compare models is root mean squared error (RMSE) which will measure the accuracy of each model. The RMSE signifies on average how much the predicted values differ from the actual values.
 
@@ -141,7 +143,7 @@ read_chunk(here('scripts/4_model_analysis.R'))
 #| tbl-cap: RMSE of Models after Resampling
 ```
 
-Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn't perform any different than the standard models. Suprisingly, in the case of KNN it did significantly better without the interaction terms. It's likely the large amount of interaction parameters caused overfitting. It's unsurprising that the tree-based models performed best. I didn't expect KNN to perform best because it would be sensitive to outliers in the training data. Additionally, an advantage of the tree-based models is that they're more flexible than the linear models.
+Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn't perform any different than the standard models. It's unsurprising that the tree-based models performed best. I didn't expect KNN to perform best because it would be sensitive to outliers in the training data. Additionally, an advantage of the tree-based models is that they're more flexible than the linear models.
 
 ```{r}
 #| label: tbl-linear-penalty
@@ -149,11 +151,14 @@ Using RMSE I compared the models in order to determine a final model. The altern
 
 ```
 
-The lasso models both landed at a the same penalty but strangely the ridge models were at opposite ends. Perhaps because ridge regression can't zero out coefficients the model with the interaction terms relied on a heavy penalty to shrink the impact of irrelevant parameters.
+Both lasso models and both ridge models landed on the same penalty as their respective alternative model. Both penalty terms are somewhat small so its possible that the ridge and lasso model didn't do much better than a standard linear model would.
 
-![KNN Models' RMSE Performance vs \# Nearest Neighbors](figures/knn_tune.png){#fig-knn_tune height="536"}
+![KNN Neighbors Tuning](figures/knn_tune.png){#fig-knn_tune height="536"}
 
-Both KNN models performed best at 15 neighbors. As seen in @fig-knn_tune, increasing the number of nearest neighbors likely wouldn't lead to much improvement as it seems to be leveling off.
+![Alternative KNN Neighbors Tuning](figures/alt_knn_tune.png){#fig-alt_knn_tune height="536"}
+
+
+As seen in @tbl-eval-rmse, the alternative model performed significantly better than the standard model. This suggest some useful information is was gathered from the splines or the interaction term. For the standard model, 15 was the ideal number of neighbors while for the alternative model it was 8. However, increasing the number of nearest neighbors in the standard model likely wouldn't lead to much improvement as it seems to be leveling off.
 
 Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus most of the tuning parameter analysis on them.
 
@@ -163,7 +168,7 @@ Because the tree-based models performed significantly better than any non-tree-b
 
 @fig-rf_tune shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. @fig-bt_tune shows that similarly, the boosted tree model performed best with 14 predictors and a minimal node size of 2. At a learning rate of 0.501 the model performed best. We also see that the 0.501 rate and size 2 node model continues to improve significantly as predictors increase. This contrasts with the size 2 random forest node model which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors the boosted tree model could possibly surpass the random forest model.
 
-Although the boosted tree model and random forest model overlap within two standard errors of eachother, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting. 
+Although the boosted tree model and random forest model overlap within two standard errors of eachother, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting.
 
 #### **Final Model Analysis**
 
@@ -180,26 +185,30 @@ read_chunk(here('scripts/6_assess_final_model.R'))
 
 The RMSE is greater than expected as compared to the resampled RMSE, meaning it performed worse. Despite this, it still performed significantly better than the null model so the predictive model has some promise. Our MAE means that on average we are 1.847 years away from the actual release year. The MAPE means that the average difference between our predicted year and the actual year is 9.23%. The low $R^2$ means the model and the data correlate very little. This isn't necessarily a bad thing it just means the model doesn't exaplin much of the target variable's variance around the mean.
 
-
 ![Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)](figures/final_pred_zoom.png){#fig-final_pred_zoom}
 
-As seen in @fig-final_pred_zoom, the predicted values and true values do are somewhat similar. From this we can conclude the final random forest model does moderately well. I believe the simplicity versatility of the model is a huge benefit. 
+As seen in @fig-final_pred_zoom, the predicted values and true values do are somewhat similar. From this we can conclude the final random forest model does moderately well. I believe the simplicity versatility of the model is a huge benefit.
 
 #### **Conclusion**
 
-The final model does moderately well. The models that seem to perform best with this data set are the tree-based models. I found that the genre interaction terms did not aid in the models performance. This would suggest that there isn't much useful information carried in those interactions, however interactions between other variables could still be explored.  Further tuning of random forest and boosted tree models could potentially improve the performance.
+The final model does moderately well. The models that seem to perform best with this data set are the tree-based models. I think training on a dataset with a wider distribution of years could help improve the model. I found that the genre interaction terms did not aid in the models performance. This would suggest that there isn't much useful information carried in those interactions, however interactions between other variables could still be explored. Further tuning of random forest and boosted tree models could potentially improve the performance. 
 
 #### **References**
 
 Defferrard, M., Benzi, K., Vandergheynst, P., & Bresson, X. (2017, September 5). FMA: A dataset for Music Analysis. arXiv.org. <https://arxiv.org/abs/1612.01840>
-
 
 #### **Appendix: EDA**
 
 ![Factor Variable Observation Counts](figures/fact_count.png){#fig-fact_count}
 
 #### **Appendix: Model Analysis**
-![Ridge Model Penalty Tuning](figures/ridge_tune.png){#fig-ridge_tune}
-![Alternative Ridge Model Penalty Tuning](figures/ridge_tune.png){#fig-ridge_tune}
+
+![Ridge Model Penalty Tuning](figures/ridge_tune.png){#fig-ridge_tune width="600"}
+
+![Alternative Ridge Model Penalty Tuning](figures/alt_ridge_tune.png){#fig-alt_ridge_tune width="602"}
+
+![Lasso Model Penalty Tuning](figures/lasso_tune.png){#fig-lasso_tune width="600"}
+
+![Alternative Lasso Model Penalty Tuning](figures/alt_lasso_tune.png){#fig-alt_lasso_tune width="602"}
 
 ![Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)](figures/final_pred.png){#fig-final_pred}

@@ -51,7 +51,7 @@ song_rec2 <- recipe(album_year ~ .,
 song_rec_alt1 <- recipe(album_year ~ .,
                     data = song_train) %>%
   step_impute_knn(album_type) %>%
-  step_dummy(all_nominal_predictors(), one_hot = TRUE) %>%
+  step_dummy(all_nominal_predictors()) %>%
   step_interact(~starts_with("track_genre_top"):acousticness) %>%
   step_ns(album_char, deg_free = 5) %>%
   step_ns(artist_char, deg_free = 5) %>%

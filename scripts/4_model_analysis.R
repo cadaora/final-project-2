@@ -20,6 +20,8 @@ load(here("results/knn_tuned.rda"))
 load(here("results/alt_lasso_tuned.rda"))
 load(here("results/alt_ridge_tuned.rda"))
 load(here("results/alt_knn_tuned.rda"))
+load(here("results/alt_bt_tuned.rda"))
+
 ##----tbl-eval-rmse----
 rmsecomp <- function(mod, name){
   show_best(
@@ -37,9 +39,10 @@ bind_rows(rmsecomp(null_fit, "null"),
           rmsecomp(ridge_tuned, "ridge"),
           rmsecomp(alt_ridge_tuned, "alt_ridge"),
           rmsecomp(knn_tuned, "knn"),
-          rmsecomp(alt_ridge_tuned, "alt_knn"),
+          rmsecomp(alt_knn_tuned, "alt_knn"),
           rmsecomp(rf_tuned, "rf"),
-          rmsecomp(bt_tuned, "bt")) %>%
+          rmsecomp(bt_tuned, "bt"),
+          rmsecomp(alt_bt_tuned, "alt_bt")) %>%
   mutate(mutate(across(where(is.numeric), ~ round(.x, digits = 3)))) %>%
   kable(col.names = c("Model", "Mean", "Standard Error", "n"))
 
@@ -77,6 +80,19 @@ alt_ridge_tune <- autoplot(alt_ridge_tuned, metric = "rmse") +
 
 ggsave(ridge_tune, file = "figures/ridge_tune.png", scale = 2)
 ggsave(alt_ridge_tune, file = "figures/alt_ridge_tune.png", scale = 2)
+##----fig-lasso-penalty----
+lasso_tune <- autoplot(lasso_tuned, metric = "rmse") +
+  labs(title = "Lasso Tuning",
+       y = "RMSE") +
+  theme_minimal() 
+
+alt_lasso_tune <- autoplot(alt_lasso_tuned, metric = "rmse") +
+  labs(title = "Alternative Lasso Tuning",
+       y = "RMSE") +
+  theme_minimal() 
+
+ggsave(lasso_tune, file = "figures/lasso_tune.png", scale = 2)
+ggsave(alt_lasso_tune, file = "figures/alt_lasso_tune.png", scale = 2)
 ##----knn-n----
 best_n_lm <- function(mod,name) { 
   show_best(
@@ -93,21 +109,19 @@ bind_rows(best_n_lm(knn_tuned, "knn"),
 
 ##----fig-knn-tune----
 
-plot1 <- autoplot(knn_tuned, metric = "rmse") +
-  labs(title = "KNN",
+knn_tune <- autoplot(knn_tuned, metric = "rmse") +
+  labs(title = "KNN Tuning",
        y = "RMSE") +
-  scale_y_continuous(limits = c(4.1, 5.4)) +
   theme_minimal()
 
-plot2 <- autoplot(alt_knn_tuned, metric = "rmse") +
-  labs(title = "Alternative KNN",
-       y = NULL) +
-  scale_y_continuous(limits = c(4.1, 5.4)) +
-  theme_minimal() +
-  theme(axis.text.y = element_blank())
+alt_knn_tune <- autoplot(alt_knn_tuned, metric = "rmse") +
+  labs(title = "Alternative KNN Tuning",
+       y = "RMSE") +
+  theme_minimal()
 
 
-ggsave(plot1 + plot2, file = "figures/knn_tune.png", scale = 2)
+ggsave(knn_tune, file = "figures/knn_tune.png", scale = 2)
+ggsave(alt_knn_tune, file = "figures/alt_knn_tune.png", scale = 2)
 
 ##----fig-rf-tune----
 rf_tune <- autoplot(rf_tuned, metric = "rmse") +

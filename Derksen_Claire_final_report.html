@@ -369,13 +369,14 @@ Github Repo Link
 <figcaption class="figure-caption">Figure&nbsp;3: Average Acousticness Each Year by Genre</figcaption>
 </figure>
 </div>
+<p>In order to explore the relationship between genre and audio feature variables, I looked at averages over time across genre. I theorized that perhaps some information about year was carried in audio attributes and their genre. In <a href="#fig-acoustic_year_genre">Figure&nbsp;3</a>, I found that in some genres such as Rock, average acousticness steadily decreased over time while in Folk. From this I decided to add an interaction term between genre and acousticness.</p>
 </section>
 <section id="methods" class="level2">
 <h2 class="anchored" data-anchor-id="methods"><strong>Methods</strong></h2>
-<p>This project deals with a regression problem. I used null, ridge, lasso, K nearest neighbors, random forest, boosted tree models. The ridge and lasso models both add a penalty to standard linear regression however they differ in mixture. KNN models which works by calculating the distance between a numerical value and its nearest neighbors. The random forest and boosted tree model are both decision tree based methods but boosted tree is able to gradually improve the tree by sequentially adding trees.</p>
+<p>This project deals with a regression problem. I used null, ridge, lasso, K nearest neighbors, random forest, boosted tree models. The ridge and lasso models both add a penalty to standard linear regression however they differ in mixture. KNN models which works by calculating the distance between a numerical value and its nearest neighbors. The random forest and boosted tree model are both decision tree based methods but boosted tree is able to gradually improve the tree by sequentially adding new trees.</p>
 <p>For the two linear based models I tuned the penalty term. For KNN the amount of neighbors used was tuned. For the random forest model, the number of sampled predictors and number of data points to split were tuned. The same paramaters were tuned for the boosted tree model along with the learning rate which determines the influence of each added tree.</p>
 <p>Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling I used V-fold cross-validation with 10 folds and 5 repeats. This means the training data is split into 10 sets. One of those sets will be used to evaluate performance while the rest will be used to train the data. This process is then repeated this process 5 times. I’m using this to prevent over-fitting and improve the models.</p>
-<p>The recipe used by all models used KNN to impute album_type. All predictors were centered and scaled and variables with zero variance were filtered out. In order to explore the relationship between genre and audio feature variables, an alternative recipe including interaction terms was created. I theorized that perhaps some information about year was carried in audio attributes and their genre. For example, perhaps rock music increases in speechiness over time while other genres decrease.</p>
+<p>All recipes used KNN to impute the missing album_type observations. All predictors were centered and scaled and variables with zero variance were filtered out. Both the feature engineered recipes used splines for album_char, artist_char, and instrumentalness. Only the feature engineered recipe for the non-tree-based models used the genre/acousticness interaction term.</p>
 <p>The metric I will use to compare models is root mean squared error (RMSE) which will measure the accuracy of each model. The RMSE signifies on average how much the predicted values differ from the actual values.</p>
 <section id="model-building-selection-results" class="level4">
 <h4 class="anchored" data-anchor-id="model-building-selection-results"><strong>Model Building &amp; Selection Results</strong></h4>
@@ -401,14 +402,14 @@ Github Repo Link
 </tr>
 <tr class="even">
 <td style="text-align: left;">lasso</td>
-<td style="text-align: right;">4.459</td>
+<td style="text-align: right;">4.458</td>
 <td style="text-align: right;">0.165</td>
 <td style="text-align: right;">50</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">alt_lasso</td>
-<td style="text-align: right;">4.462</td>
-<td style="text-align: right;">0.152</td>
+<td style="text-align: right;">4.434</td>
+<td style="text-align: right;">0.163</td>
 <td style="text-align: right;">50</td>
 </tr>
 <tr class="even">
@@ -419,7 +420,7 @@ Github Repo Link
 </tr>
 <tr class="odd">
 <td style="text-align: left;">alt_ridge</td>
-<td style="text-align: right;">4.429</td>
+<td style="text-align: right;">4.432</td>
 <td style="text-align: right;">0.164</td>
 <td style="text-align: right;">50</td>
 </tr>
@@ -431,8 +432,8 @@ Github Repo Link
 </tr>
 <tr class="odd">
 <td style="text-align: left;">alt_knn</td>
-<td style="text-align: right;">4.429</td>
-<td style="text-align: right;">0.164</td>
+<td style="text-align: right;">3.789</td>
+<td style="text-align: right;">0.140</td>
 <td style="text-align: right;">50</td>
 </tr>
 <tr class="even">
@@ -445,6 +446,12 @@ Github Repo Link
 <td style="text-align: left;">bt</td>
 <td style="text-align: right;">3.724</td>
 <td style="text-align: right;">0.104</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">alt_bt</td>
+<td style="text-align: right;">4.112</td>
+<td style="text-align: right;">0.153</td>
 <td style="text-align: right;">50</td>
 </tr>
 </tbody>
@@ -479,14 +486,14 @@ Github Repo Link
 </tr>
 <tr class="even">
 <td style="text-align: left;">alt_ridge</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: left;">1e-10</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 </div>
-<p>The lasso models both landed at a the same penalty but strangely the ridge models were at opposite ends. Perhaps because ridge regression can’t zero out coefficients the model with the interaction terms relied on a heavy penalty to shrink the impact of irrelevant parameters.</p>
+<p>Both lasso models and both ridge models landed on the same penalty as their respective alternative model. Both penalty terms are somewhat small so its possible that the ridge and lasso model didn’t do much better than a standard linear model would.</p>
 <div id="fig-knn_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/knn_tune.png" height="536" class="figure-img"></p>
@@ -562,7 +569,7 @@ Github Repo Link
 </section>
 <section id="conclusion" class="level4">
 <h4 class="anchored" data-anchor-id="conclusion"><strong>Conclusion</strong></h4>
-<p>The final model does moderately well. The models that seem to perform best with this data set are the tree-based models. I found that the genre interaction terms did not aid in the models performance. This would suggest that there isn’t much useful information carried in those interactions, however interactions between other variables could still be explored. Further tuning of random forest and boosted tree models could potentially improve the performance.</p>
+<p>The final model does moderately well. The models that seem to perform best with this data set are the tree-based models. I think training on a dataset with a wider distribution of years could help improve the model. I found that the genre interaction terms did not aid in the models performance. This would suggest that there isn’t much useful information carried in those interactions, however interactions between other variables could still be explored. Further tuning of random forest and boosted tree models could potentially improve the performance.</p>
 </section>
 <section id="references" class="level4">
 <h4 class="anchored" data-anchor-id="references"><strong>References</strong></h4>
@@ -579,11 +586,34 @@ Github Repo Link
 </section>
 <section id="appendix-model-analysis" class="level4">
 <h4 class="anchored" data-anchor-id="appendix-model-analysis"><strong>Appendix: Model Analysis</strong></h4>
-<p><img src="figures/ridge_tune.png" id="fig-ridge_tune" class="img-fluid" alt="Ridge Model Penalty Tuning"> <img src="figures/ridge_tune.png" id="fig-ridge_tune" class="img-fluid" alt="Alternative Ridge Model Penalty Tuning"></p>
+<div id="fig-ridge_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/ridge_tune.png" class="img-fluid figure-img" width="600"></p>
+<figcaption class="figure-caption">Figure&nbsp;9: Ridge Model Penalty Tuning</figcaption>
+</figure>
+</div>
+<div id="fig-alt_ridge_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/alt_ridge_tune.png" class="img-fluid figure-img" width="602"></p>
+<figcaption class="figure-caption">Figure&nbsp;10: Alternative Ridge Model Penalty Tuning</figcaption>
+</figure>
+</div>
+<div id="fig-lasso_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/lasso_tune.png" class="img-fluid figure-img" width="600"></p>
+<figcaption class="figure-caption">Figure&nbsp;11: Lasso Model Penalty Tuning</figcaption>
+</figure>
+</div>
+<div id="fig-alt_lasso_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/alt_lasso_tune.png" class="img-fluid figure-img" width="602"></p>
+<figcaption class="figure-caption">Figure&nbsp;12: Alternative Lasso Model Penalty Tuning</figcaption>
+</figure>
+</div>
 <div id="fig-final_pred" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/final_pred.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;9: Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;13: Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)</figcaption>
 </figure>
 </div>
 </section>
