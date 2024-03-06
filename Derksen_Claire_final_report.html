@@ -89,41 +89,13 @@ Github Repo Link
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><a href="https://github.com/stat301-1-2023-fall/final-project-2-cadaora" class="uri">https://github.com/stat301-1-2023-fall/final-project-2-cadaora</a></p>
+<p><a href="https://github.com/stat301-2-2024-winter/final-project-2-cadaora" class="uri">https://github.com/stat301-2-2024-winter/final-project-2-cadaora</a></p>
 </div>
 </div>
-<section id="the-report" class="level2">
-<h2 class="anchored" data-anchor-id="the-report"><strong>The Report</strong></h2>
-<p>This is a report and should read as such, meaning it should be well organized, clearly articulated (good narrative), and flow in a logical manner.</p>
-<p>Some basics:</p>
-<ul>
-<li><p>There should not be sequences of plots or tables without any explanation.</p></li>
-<li><p>There should be absolutely no code in your report <strong>— don’t hide it; code should not be visible in any way</strong>.</p></li>
-<li><p>There should be no tibbles/data frames or raw R output — should use tables!</p></li>
-<li><p>There should be a unique title that is appropriate for your project (“STAT 301-2 Final Project” is not a good title), author, and date.</p></li>
-<li><p>Should use heading and sub-headings appropriately.</p></li>
-<li><p>Should include a link to project’s GitHub repo.</p></li>
-<li><p>All figures and tables should be properly labeled and referenced <strong>—must make use of quarto cross-referencing)</strong>.</p></li>
-</ul>
-<p>Your report will likely contain some variation of the section headers listed below. The names can be modified as long as it is fitting for the section. Where appropriate, subsections should be used.</p>
-<ul>
-<li><p>Introduction</p></li>
-<li><p>Data Overview</p></li>
-<li><p>Methods</p></li>
-<li><p>Model Building &amp; Selection</p></li>
-<li><p>Final Model Analysis</p></li>
-<li><p>Conclusion</p></li>
-<li><p>References — if needed</p></li>
-<li><p>Appendix: technical info — if needed</p></li>
-<li><p>Appendix: EDA — if needed</p></li>
-<li><p>Appendix: extras — if needed</p></li>
-</ul>
-<p>To some extent the sections should contain, but not limited to the following information.</p>
-</section>
 <section id="introduction" class="level2 page-columns page-full">
 <h2 class="anchored" data-anchor-id="introduction"><strong>Introduction</strong></h2>
-<p>The goal of this project is to predict what year a song was released using various regression models. This is an unique exploration because the model cannot directly listen to the song. Humans can be quite good at this task when directly listening so I wonder how a model would compare. Different genres have increased and decreased in popularity over time. The exploration could also reveal any general trends in audio attributes of songs over time.</p>
-<div class="page-columns page-full"><p>For this project, I used the Free Music Archive (FMA) data set which contains data on 106,574 different tracks.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The data set includes many audio features such as energy or danceability which were provided by Echonest (now Spotify).</p><div class="no-row-height column-margin column-container"><li id="fn1"><p><sup>1</sup>&nbsp;<a href="https://github.com/mdeff/fma/tree/master">FMA: A Dataset For Music Analysis</a></p></li></div></div>
+<p>The goal of this project is to predict what year a song was released using various regression models. This is a unique exploration because the model cannot directly listen to the song. Humans can be quite good at this task when directly listening, so I wondered how a model would compare. Different genres have increased and decreased in popularity over time. The exploration could also reveal any general trends in the audio attributes of songs over time.</p>
+<div class="page-columns page-full"><p>For this project, I used the Free Music Archive (FMA) data set, which contains data on 106,574 different tracks.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The data set includes many audio features, such as energy or danceability, which were provided by Echonest (now Spotify).</p><div class="no-row-height column-margin column-container"><li id="fn1"><p><sup>1</sup>&nbsp;<a href="https://github.com/mdeff/fma/tree/master">FMA: A Dataset For Music Analysis</a></p></li></div></div>
 </section>
 <section id="data-overview" class="level2">
 <h2 class="anchored" data-anchor-id="data-overview"><strong>Data Overview</strong></h2>
@@ -133,7 +105,7 @@ Github Repo Link
 <figcaption class="figure-caption">Figure&nbsp;1: Album Year Distribution</figcaption>
 </figure>
 </div>
-<p>The target variable is the year of a track’s album release. The data has a strong left skew as seen in <a href="#fig-year_dist">Figure&nbsp;1</a>. Similarly, <a href="#tbl-skim-num">Table&nbsp;2</a> reveals that half of the tracks in the data set were released between 2008 and 2010. Because of this, its very important that the data is split using statified sampling so that the training and test set have similar distributions.</p>
+<p>The target variable is the year of a track’s corresponding album’s release. As seen in <a href="#fig-year_dist">Figure&nbsp;1</a>, most of the data is from the 2000s. Additionally, <a href="#tbl-skim-num">Table&nbsp;2</a> reveals that half of the tracks in the data set were released between 2008 and 2010. Because of this, it’s very important that the data be split using stratified sampling so that the training and test sets have similar distributions.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="tbl-skim-fact" class="anchored">
@@ -355,31 +327,32 @@ Github Repo Link
 </div>
 </div>
 </div>
-<p><a href="#tbl-skim-fact">Table&nbsp;1</a> shows that only variable with any missingness is the type of album (<code>album_type</code>). I decided to replace this with the mode in the recipe.</p>
+<p><a href="#tbl-skim-fact">Table&nbsp;1</a> shows that the only variable with any missingness is the type of album (<code>album_type</code>). Before training, I will have to impute the missing observations.</p>
 <div id="fig-num_spline" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/num_spline.png" width="653" height="600" class="figure-img"></p>
 <figcaption class="figure-caption">Figure&nbsp;2: Spline vs Linear Models for Numeric Predictor Variables</figcaption>
 </figure>
 </div>
-<p>In preparation for feature engineering I checked if any numeric variables would benefit from using splines in the recipe. From <a href="#fig-num_spline">Figure&nbsp;2</a>, I thought album_char, artist_char, and instrumentalness could benefit from using splines.</p>
+<p>In preparation for feature engineering, I checked if any numeric variables would benefit from using splines in the recipe. From <a href="#fig-num_spline">Figure&nbsp;2</a>, I thought album_char, artist_char, and instrumentalness could benefit from using splines.</p>
 <div id="fig-acoustic_year_genre" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/acoustic_year_genre.png" class="img-fluid figure-img"></p>
 <figcaption class="figure-caption">Figure&nbsp;3: Average Acousticness Each Year by Genre</figcaption>
 </figure>
 </div>
-<p>In order to explore the relationship between genre and audio feature variables, I looked at averages over time across genre. I theorized that perhaps some information about year was carried in audio attributes and their genre. In <a href="#fig-acoustic_year_genre">Figure&nbsp;3</a>, I found that in some genres such as Rock, average acousticness steadily decreased over time while in Folk. From this I decided to add an interaction term between genre and acousticness.</p>
+<p>In order to explore the relationship between genre and audio feature variables, I looked at averages over time across genres. I theorized that perhaps some information about the year was carried in audio attributes and their genre. In <a href="#fig-acoustic_year_genre">Figure&nbsp;3</a>, I found that in some genres, such as rock, average acousticness steadily decreased over time, while in folk it remained the same. From this, I decided to add an interaction term between genre and acousticness.</p>
 </section>
 <section id="methods" class="level2">
 <h2 class="anchored" data-anchor-id="methods"><strong>Methods</strong></h2>
-<p>This project deals with a regression problem. I used null, ridge, lasso, K nearest neighbors, random forest, boosted tree models. The ridge and lasso models both add a penalty to standard linear regression however they differ in mixture. KNN models which works by calculating the distance between a numerical value and its nearest neighbors. The random forest and boosted tree model are both decision tree based methods but boosted tree is able to gradually improve the tree by sequentially adding new trees.</p>
-<p>For the two linear based models I tuned the penalty term. For KNN the amount of neighbors used was tuned. For the random forest model, the number of sampled predictors and number of data points to split were tuned. The same paramaters were tuned for the boosted tree model along with the learning rate which determines the influence of each added tree.</p>
-<p>Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling I used V-fold cross-validation with 10 folds and 5 repeats. This means the training data is split into 10 sets. One of those sets will be used to evaluate performance while the rest will be used to train the data. This process is then repeated this process 5 times. I’m using this to prevent over-fitting and improve the models.</p>
-<p>All recipes used KNN to impute the missing album_type observations. All predictors were centered and scaled and variables with zero variance were filtered out. Both the feature engineered recipes used splines for album_char, artist_char, and instrumentalness. Only the feature engineered recipe for the non-tree-based models used the genre/acousticness interaction term.</p>
-<p>The metric I will use to compare models is root mean squared error (RMSE) which will measure the accuracy of each model. The RMSE signifies on average how much the predicted values differ from the actual values.</p>
-<section id="model-building-selection-results" class="level4">
-<h4 class="anchored" data-anchor-id="model-building-selection-results"><strong>Model Building &amp; Selection Results</strong></h4>
+<p>This project deals with a regression problem. I used null, ridge, lasso, K nearest neighbors, random forest, and boosted tree models. The ridge and lasso models both add a penalty to standard linear regression, but they differ in mixture. KNN models work by calculating the distance between a numerical value and its nearest neighbors. The random forest and boosted tree models are both decision tree-based methods, but the boosted tree is able to gradually improve the tree by sequentially adding new trees.</p>
+<p>For the two linear-based models, I tuned the penalty term. For KNN, the number of neighbors used was tuned. For the random forest model, the number of sampled predictors and the minimal node size were tuned. The same parameters were tuned for the boosted tree model, along with the learning rate, which determines the influence of each added tree.</p>
+<p>Before resampling, I split the data using a 75/25 split with stratified sampling. For resampling, I used V-fold cross-validation with 10 folds and 5 repeats. This means the training data is split into 10 sets. One of those sets will be used to evaluate performance, while the rest will be used to train the data. This process is then repeated five times. I’m using this to prevent overfitting and improve the models.</p>
+<p>All recipes used KNN to impute the missing album_type observations. All predictors were centered and scaled, and variables with zero variance were filtered out. Both the feature-engineered recipes used splines for album_char, artist_char, and instrumentalness. Only the feature-engineered recipe for the non-tree-based models used the genre/acousticness interaction term.</p>
+<p>The metric I will use to compare models is root mean squared error (RMSE), which will measure the accuracy of each model.</p>
+</section>
+<section id="model-building-selection-results" class="level2">
+<h2 class="anchored" data-anchor-id="model-building-selection-results"><strong>Model Building &amp; Selection Results</strong></h2>
 <div class="cell">
 <div class="cell-output-display">
 <div id="tbl-eval-rmse" class="anchored">
@@ -443,12 +416,18 @@ Github Repo Link
 <td style="text-align: right;">50</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">alt_rf</td>
+<td style="text-align: right;">3.583</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">bt</td>
 <td style="text-align: right;">3.724</td>
 <td style="text-align: right;">0.104</td>
 <td style="text-align: right;">50</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">alt_bt</td>
 <td style="text-align: right;">4.112</td>
 <td style="text-align: right;">0.153</td>
@@ -459,12 +438,12 @@ Github Repo Link
 </div>
 </div>
 </div>
-<p>Using RMSE I compared the models in order to determine a final model. The alternative models with interaction terms didn’t perform any different than the standard models. It’s unsurprising that the tree-based models performed best. I didn’t expect KNN to perform best because it would be sensitive to outliers in the training data. Additionally, an advantage of the tree-based models is that they’re more flexible than the linear models.</p>
+<p>Using RMSE, I compared the models in order to determine a final model. It isn’t surprising that the tree-based models performed best. I didn’t expect KNN to perform best because it would be sensitive to outliers in the training data. Additionally, an advantage of the tree-based models is that they’re more flexible than the linear models.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="tbl-linear-penalty" class="anchored">
 <table class="table table-sm table-striped small">
-<caption>Table&nbsp;4: Penalties of Best Performing Linear Models</caption>
+<caption>Table&nbsp;4: Penalties of Linear Models</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Model</th>
@@ -493,7 +472,7 @@ Github Repo Link
 </div>
 </div>
 </div>
-<p>Both lasso models and both ridge models landed on the same penalty as their respective alternative model. Both penalty terms are somewhat small so its possible that the ridge and lasso model didn’t do much better than a standard linear model would.</p>
+<p>Both lasso models and both ridge models landed on the same penalty as their respective alternative models. Both penalty terms are somewhat small, so it’s possible that the ridge and lasso models didn’t do much better than a standard linear model would.</p>
 <div id="fig-knn_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/knn_tune.png" height="536" class="figure-img"></p>
@@ -506,7 +485,51 @@ Github Repo Link
 <figcaption class="figure-caption">Figure&nbsp;5: Alternative KNN Neighbors Tuning</figcaption>
 </figure>
 </div>
-<p>As seen in <a href="#tbl-eval-rmse">Table&nbsp;3</a>, the alternative model performed significantly better than the standard model. This suggest some useful information is was gathered from the splines or the interaction term. For the standard model, 15 was the ideal number of neighbors while for the alternative model it was 8. However, increasing the number of nearest neighbors in the standard model likely wouldn’t lead to much improvement as it seems to be leveling off. Because the tree-based models performed significantly better than any non-tree-based models (not within 2 standard errors) I decided to focus most of the tuning parameter analysis on them.</p>
+<p>As seen in <a href="#tbl-eval-rmse">Table&nbsp;3</a>, the alternative KNN model performed significantly better than the standard model. This suggests some useful information was gathered from the splines or the interaction term. For the standard model, 15 was the ideal number of neighbors, while for the alternative model, it was 8. However, increasing the number of nearest neighbors in the standard model likely wouldn’t lead to much improvement, as it seems to be leveling off.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="tbl-tree" class="anchored">
+<table class="table table-sm table-striped small">
+<caption>Table&nbsp;5: Tuning Paramaters of Tree-Based Models</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Random Predictors</th>
+<th style="text-align: right;">Minimal Node</th>
+<th style="text-align: right;">Learn Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">rf</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">alt_rf</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">bt</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.5011872</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">alt_bt</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.5011872</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>The tree-based models tended to perform better than the non-tree-based models. The models also all landed on the same ideal parameters. Because both standard models performed better than their respective alternative models, I focused most of my tuning parameter analysis on them.</p>
 <div id="fig-rf_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/rf_tune.png" class="img-fluid figure-img" width="602"></p>
@@ -515,21 +538,21 @@ Github Repo Link
 </div>
 <div id="fig-bt_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
-<p><img src="figures/bt_tune.png" width="533" height="700" class="figure-img"></p>
+<p><img src="figures/bt_tune.png" width="533" height="600" class="figure-img"></p>
 <figcaption class="figure-caption">Figure&nbsp;7: Boosted Tree RMSE During Tuning</figcaption>
 </figure>
 </div>
-<p><a href="#fig-rf_tune">Figure&nbsp;6</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune">Figure&nbsp;7</a> shows that similarly, the boosted tree model performed best with 14 predictors and a minimal node size of 2. At a learning rate of 0.501 the model performed best. We also see that the 0.501 rate and size 2 node model continues to improve significantly as predictors increase. This contrasts with the size 2 random forest node model which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors the boosted tree model could possibly surpass the random forest model.</p>
-<p>Although the boosted tree model and random forest model overlap within two standard errors of eachother, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting.</p>
+<p><a href="#fig-rf_tune">Figure&nbsp;6</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune">Figure&nbsp;7</a> shows that the boosted tree model performed best at a learning rate of 0.501. We also see that the 0.501 rate and size 2 node model continued to improve significantly as predictors increased. This contrasts with the size 2 random forest node model, which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors, the boosted tree model could possibly surpass the random forest model.</p>
+<p>Although the boosted tree model and random forest model overlap within two standard errors of each other, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting.</p>
 </section>
-<section id="final-model-analysis" class="level4">
-<h4 class="anchored" data-anchor-id="final-model-analysis"><strong>Final Model Analysis</strong></h4>
+<section id="final-model-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="final-model-analysis"><strong>Final Model Analysis</strong></h2>
 <p>I assessed the final model using RMSE along with Mean Average Error (MAE), Mean Absolute Percentage Error (MAPE), and the coefficient of determination (<span class="math inline">\(R^2\)</span>).</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="tbl-final-metrics" class="anchored">
 <table class="table table-sm table-striped small">
-<caption>Table&nbsp;5: Metrics of Final Random Forest Model</caption>
+<caption>Table&nbsp;6: Metrics of Final Random Forest Model</caption>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Metric</th>
@@ -563,25 +586,24 @@ Github Repo Link
 </div>
 </div>
 </div>
-<p>The RMSE is greater than expected as compared to the resampled RMSE, meaning it performed worse. Despite this, it still performed significantly better than the null model so the predictive model has some promise. Our MAE means that on average we are 1.847 years away from the actual release year. The MAPE means that the average difference between our predicted year and the actual year is 9.23%. The low <span class="math inline">\(R^2\)</span> means the model and the data correlate very little. This isn’t necessarily a bad thing it just means the model doesn’t exaplin much of the target variable’s variance around the mean.</p>
+<p>The RMSE is greater than expected as compared to the resampled RMSE, meaning it performed worse. Despite this, it still performed significantly better than the null model, so the predictive model has some promise. Our MAE means that, on average, we are 1.847 years away from the actual release year. The MAPE means that the average difference between our predicted year and the actual year is 9.23%. The low <span class="math inline">\(R^2\)</span> means the model and the data correlate very little. This isn’t necessarily a bad thing; it just means the model doesn’t explain much of the target variable’s variance around the mean.</p>
 <div id="fig-final_pred_zoom" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/final_pred_zoom.png" class="img-fluid figure-img"></p>
 <figcaption class="figure-caption">Figure&nbsp;8: Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)</figcaption>
 </figure>
 </div>
-<p>As seen in <a href="#fig-final_pred_zoom">Figure&nbsp;8</a>, the predicted values and true values do are somewhat similar. From this we can conclude the final random forest model does moderately well. I believe the simplicity versatility of the model is a huge benefit.</p>
+<p>As seen in <a href="#fig-final_pred_zoom">Figure&nbsp;8</a>, the predicted values and true values are somewhat similar. From this, we can conclude that the final random forest model does moderately well. I believe the simplicity and versatility of the random forest model are a huge benefit.</p>
 </section>
-<section id="conclusion" class="level4">
-<h4 class="anchored" data-anchor-id="conclusion"><strong>Conclusion</strong></h4>
-<p>The final model does moderately well. The models that seem to perform best with this data set are the tree-based models. I think training on a dataset with a wider distribution of years could help improve the model. I found that the genre interaction terms did not aid in the models performance. This would suggest that there isn’t much useful information carried in those interactions, however interactions between other variables could still be explored. Further tuning of random forest and boosted tree models could potentially improve the performance.</p>
-</section>
-<section id="references" class="level4">
-<h4 class="anchored" data-anchor-id="references"><strong>References</strong></h4>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion"><strong>Conclusion</strong></h2>
+<p>The final model does moderately well. The models that seem to perform best with this data set are the tree-based models. I think training on a data set with a wider distribution of years could help improve the model. The genre interaction term and spline terms only aided in the KNN model’s performance, while other models performed about the same or worse. This leaves it unclear as to whether there is useful information in the genre/intrumentalness interaction. Interactions between other variables could still be explored. The tree-based models show promise, and further tuning of the random forest and boosted tree models could potentially improve their performance.</p>
+<section id="references" class="level3">
+<h3 class="anchored" data-anchor-id="references"><strong>References</strong></h3>
 <p>Defferrard, M., Benzi, K., Vandergheynst, P., &amp; Bresson, X. (2017, September 5). FMA: A dataset for Music Analysis. arXiv.org. <a href="https://arxiv.org/abs/1612.01840" class="uri">https://arxiv.org/abs/1612.01840</a></p>
 </section>
-<section id="appendix-eda" class="level4">
-<h4 class="anchored" data-anchor-id="appendix-eda"><strong>Appendix: EDA</strong></h4>
+<section id="appendix-eda" class="level3">
+<h3 class="anchored" data-anchor-id="appendix-eda"><strong>Appendix: EDA</strong></h3>
 <div id="fig-fact_count" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/fact_count.png" class="img-fluid figure-img"></p>
@@ -589,17 +611,17 @@ Github Repo Link
 </figure>
 </div>
 </section>
-<section id="appendix-model-analysis" class="level4">
-<h4 class="anchored" data-anchor-id="appendix-model-analysis"><strong>Appendix: Model Analysis</strong></h4>
+<section id="appendix-model-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="appendix-model-analysis"><strong>Appendix: Model Analysis</strong></h3>
 <div id="fig-ridge_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
-<p><img src="figures/ridge_tune.png" class="img-fluid figure-img" width="600"></p>
+<p><img src="figures/ridge_tune.png" width="600" height="500" class="figure-img"></p>
 <figcaption class="figure-caption">Figure&nbsp;10: Ridge Model Penalty Tuning</figcaption>
 </figure>
 </div>
 <div id="fig-alt_ridge_tune" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
-<p><img src="figures/alt_ridge_tune.png" class="img-fluid figure-img" width="602"></p>
+<p><img src="figures/alt_ridge_tune.png" width="602" height="500" class="figure-img"></p>
 <figcaption class="figure-caption">Figure&nbsp;11: Alternative Ridge Model Penalty Tuning</figcaption>
 </figure>
 </div>
@@ -615,10 +637,22 @@ Github Repo Link
 <figcaption class="figure-caption">Figure&nbsp;13: Alternative Lasso Model Penalty Tuning</figcaption>
 </figure>
 </div>
+<div id="fig-alt_rf" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/alt_rf_tune.png" class="img-fluid figure-img" width="600"></p>
+<figcaption class="figure-caption">Figure&nbsp;14: Alternative Random Forest Model Tuning</figcaption>
+</figure>
+</div>
+<div id="fig-alt_bt_tune" class="quarto-figure quarto-figure-center anchored">
+<figure class="figure">
+<p><img src="figures/alt_bt_tune.png" class="img-fluid figure-img" width="602"></p>
+<figcaption class="figure-caption">Figure&nbsp;15: Alternative Boosted Tree Tuning</figcaption>
+</figure>
+</div>
 <div id="fig-final_pred" class="quarto-figure quarto-figure-center anchored">
 <figure class="figure">
 <p><img src="figures/final_pred.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;14: Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)</figcaption>
+<figcaption class="figure-caption">Figure&nbsp;16: Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)</figcaption>
 </figure>
 </div>
 </section>

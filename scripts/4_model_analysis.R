@@ -21,7 +21,7 @@ load(here("results/alt_lasso_tuned.rda"))
 load(here("results/alt_ridge_tuned.rda"))
 load(here("results/alt_knn_tuned.rda"))
 load(here("results/alt_bt_tuned.rda"))
-
+load(here("results/alt_rf_tuned.rda"))
 ##----tbl-eval-rmse----
 rmsecomp <- function(mod, name){
   show_best(
@@ -41,6 +41,7 @@ bind_rows(rmsecomp(null_fit, "null"),
           rmsecomp(knn_tuned, "knn"),
           rmsecomp(alt_knn_tuned, "alt_knn"),
           rmsecomp(rf_tuned, "rf"),
+          rmsecomp(alt_rf_tuned, "alt_rf"),
           rmsecomp(bt_tuned, "bt"),
           rmsecomp(alt_bt_tuned, "alt_bt")) %>%
   mutate(mutate(across(where(is.numeric), ~ round(.x, digits = 3)))) %>%
@@ -94,7 +95,7 @@ alt_lasso_tune <- autoplot(alt_lasso_tuned, metric = "rmse") +
 ggsave(lasso_tune, file = "figures/lasso_tune.png", scale = 2)
 ggsave(alt_lasso_tune, file = "figures/alt_lasso_tune.png", scale = 2)
 ##----knn-n----
-best_n_lm <- function(mod,name) { 
+best_n_k   <- function(mod,name) { 
   show_best(
     mod,
     metric = "rmse"
@@ -104,8 +105,8 @@ best_n_lm <- function(mod,name) {
     select(model, neighbors)
 }
 
-bind_rows(best_n_lm(knn_tuned, "knn"),
-          best_n_lm(alt_knn_tuned, "alt_knn"))
+bind_rows(best_n_knn(knn_tuned, "knn"),
+          best_n_knn(alt_knn_tuned, "alt_knn"))
 
 ##----fig-knn-tune----
 
@@ -123,6 +124,23 @@ alt_knn_tune <- autoplot(alt_knn_tuned, metric = "rmse") +
 ggsave(knn_tune, file = "figures/knn_tune.png", scale = 2)
 ggsave(alt_knn_tune, file = "figures/alt_knn_tune.png", scale = 2)
 
+##----tbl-tree----
+best_tree <- function(mod,name) { 
+  show_best(
+    mod,
+    metric = "rmse"
+  ) %>%
+    slice(1) %>%
+    mutate(model = name, .before = mtry) %>%
+    select(-.metric, -.estimator, -mean, -n, -std_err, -.config)
+}
+
+bind_rows(best_tree(rf_tuned, "rf"),
+          best_tree(alt_rf_tuned, "alt_rf"),
+          best_tree(bt_tuned, "bt"),
+          best_tree(alt_bt_tuned, "alt_bt")) %>%
+  kable(col.names = c("Model", "Random Predictors", "Minimal Node", "Learn Rate"))
+
 ##----fig-rf-tune----
 rf_tune <- autoplot(rf_tuned, metric = "rmse") +
   labs(title = "Random Forest Tuning",
@@ -134,9 +152,27 @@ ggsave(rf_tune, file = "figures/rf_tune.png", scale = 1.2, width = 5)
 ##----fig-bt-tune----
 
 bt_tune <- autoplot(bt_tuned, metric = "rmse")  +
-  labs(title = "Random Forest Tuning",
+  labs(title = "Boosted Tree Tuning",
        y = "RMSE") +
   theme_minimal() +
   theme(legend.position = "bottom")
 
 ggsave(bt_tune, file = "figures/bt_tune.png", scale = 2.25)
+
+##----fig-akt-rf-tune----
+alt_rf_tune <- autoplot(alt_rf_tuned, metric = "rmse") +
+  labs(title = "Alternative Random Forest Tuning",
+       y = "RMSE") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+ggsave(alt_rf_tune, file = "figures/alt_rf_tune.png", scale = 1.2, width = 5)
+
+##----fig-alt_bt-tune----
+
+alt_bt_tune <- autoplot(alt_bt_tuned, metric = "rmse")  +
+  labs(title = "Alternative Boosted Tree Tuning",
+       y = "RMSE") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+ggsave(alt_bt_tune, file = "figures/alt_bt_tune.png", scale = 2.25)
