@@ -1,0 +1,119 @@
+---
+title: "Executive Summary: Predicting Song Release Year with Regression Models"
+subtitle: |
+  | Final Project 
+  | Data Science 2 with R (STAT 301-2)
+author: "Claire Derksen"
+date: today
+format: html
+editor: visual
+execute:
+  echo: false
+  warning: false
+
+from: markdown+emoji 
+reference-location: margin
+citation-location: margin
+---
+
+```{r}
+#load packages
+library(tidyverse)
+library(tidymodels)
+library(knitr)
+library(here)
+
+#load songs
+songs <- read_rds("data/songs.rds")
+
+```
+
+::: {.callout-tip icon="false"}
+## Github Repo Link
+
+<https://github.com/stat301-2-2024-winter/final-project-2-cadaora>
+:::
+
+## Objective
+This report presents the findings of a project aiming to predict the release year of songs using various regression models. The goal was to explore how effective regression models could be without direct audio input and to potentially uncover trends in audio attributes over time.
+
+## Data Considerations
+
+- The dataset was sourced from the Free Music Archive (FMA) and contained 106,574 tracks. The variables included various audio features such as instrumentalness and acoustiness, as provided by Echonest (now Spotify).
+
+- The target variable, album year, mainly covered the years within the 2000s, so stratified sampling was employed for balanced training and test sets. 
+
+- Missing data was only observed in album types. The missing observations were imputed before training.
+
+## Methods
+
+- The data was split into 75% training data and 25% testing data. Resampling utilized V-fold cross-validation to prevent overfitting. The training data was split into ten folds, nine for training and one for evaluation, and this process was repeated five times.
+
+- Subsequent analysis of the training data suggested potential benefits from integrating natural spline terms rather than linear terms for variables representing instrumentalness and the character count in album titles and artist names. Additionally, an interaction term between genre and acousticness was added.
+
+- The regression techniques employed for year prediction included null, ridge, lasso, K nearest neighbors (KNN), random forest (RF), and boosted tree (BT) models. Each model had a standard version without modifications and an alternative feature-engineered version with spline and interaction terms.
+
+- Root mean squared error (RMSE) was used to evaluate model accuracy and determine a final model.
+
+## Key Findings
+
+### Feature Engineering
+
+```{r, include=FALSE, cache=FALSE}
+read_chunk(here('scripts/4_model_analysis.R'))
+```
+
+```{r, load-fits}
+
+```
+
+```{r}
+#| label: tbl-eval-rmse
+#| tbl-cap: RMSE of Models after Resampling
+```
+
+- The addition of spline and interaction terms had mixed results. The alternative KNN model performed better than the standard, while the alternative tree-based models (RF and BT) performed worse. From these results, it is inconclusive as to whether splines benefit the model or whether the genre/intrumentalness interaction contains useful information.
+
+### Tree-Based Models
+
+- The standard tree-based models had the smallest RMSE. Analysis of their parameters found that they both performed best with 14 randomly selected predictors and a minimal node size of 2. The boosted tree model had an ideal learning rate of 0.501.
+
+![Random Forest RMSE During Tuning](figures/rf_tune.png){#fig-rf_tune width="602"}
+
+![Boosted Tree RMSE During Tuning](figures/bt_tune.png){#fig-bt_tune width="533" height="600"}
+
+- The boosted tree model with a 0.501 rate and size 2 node continued to improve significantly as predictors increased. This contrasts with the size 2 random forest node model, which starts to level off around 14 predictors. With a larger number of randomly selected predictors, the boosted tree model could possibly surpass the random forest model.
+
+- Although the boosted tree model and random forest model overlapped within two standard errors of each other, the random forest model was chosen as the final model due to its flexibility and simplicity.
+
+### Final Model
+
+- The final model was assessed using RMSE along with Mean Average Error (MAE), Mean Absolute Percentage Error (MAPE), and the coefficient of determination ($R^2$).
+
+```{r, include=FALSE, cache=FALSE}
+read_chunk(here('scripts/6_assess_final_model.R'))
+```
+
+```{r}
+#| label: tbl-final-metrics
+#| tbl-cap: Metrics of Final Random Forest Model
+```
+
+- The final RMSE exceeds the resampled RMSE, indicating poorer performance. However, it still significantly outperforms the null model, which supports the utility of the model. The MAE signifies an average deviation of 1.847 years from the actual release year, while the MAPE indicates an average difference of 9.23% between predicted and actual years. The low $R^2$ suggests a low correlation between the model and the data. This lack of correlation doesn't necessarily indicate poor performance but suggests the model does not explain the variance of target variable.
+
+![Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)](figures/final_pred_zoom.png){#fig-final_pred_zoom}
+
+- Overall, the model is moderately accurate, although it does not account for much of the target variables variance.
+
+## Recommendations
+
+- Widening the album year distribution of training data could enhance model performance and versatility.
+
+- Continued exploration of interaction terms could reveal patterns in audio attributes over time.
+
+- Further tuning of random and boosted tree models with greater randomly selected predictors could help improve model accuracy.
+
+## References
+
+
+Defferrard, M., Benzi, K., Vandergheynst, P., & Bresson, X. (2017, September 5). FMA: A dataset for Music Analysis. arXiv.org. <https://arxiv.org/abs/1612.01840>
