@@ -2,6 +2,8 @@
 
 This repository is for regression analysis of the Free Music Archive (FMA) dataset.
 
+[Preview final report](https://html-preview.github.io/?url=https://github.com/cadaora/final-project-2/blob/main/Derksen_Claire_final_report.html)
+
 ## What's in the repo
 
 ### Files

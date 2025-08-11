@@ -2,12 +2,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.3.450">
+<meta name="generator" content="quarto-1.5.57">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Claire Derksen">
-<meta name="dcterms.date" content="2024-03-06">
+<meta name="dcterms.date" content="2025-08-11">
 
 <title>Predicting Year Released from Song Features: A Comparative Study of Regression Models</title>
 <style>
@@ -36,23 +36,50 @@ ul.task-list li input[type="checkbox"] {
 <link href="Derksen_Claire_final_report_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="Derksen_Claire_final_report_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
 
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
 <body>
 
 <div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
-<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
 </div>
 <main class="content page-columns page-full" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Predicting Year Released from Song Features: A Comparative Study of Regression Models</h1>
-<p class="subtitle lead"></p><p>Final Project<br>
-Data Science 2 with R (STAT 301-2)</p><p></p>
+<p class="subtitle lead"></p><div class="line-block">Final Project<br>
+Data Science 2 with R (STAT 301-2)</div><p></p>
 </div>
 
 
@@ -69,7 +96,7 @@ Data Science 2 with R (STAT 301-2)</p><p></p>
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">March 6, 2024</p>
+      <p class="date">August 11, 2025</p>
     </div>
   </div>
   
@@ -77,7 +104,9 @@ Data Science 2 with R (STAT 301-2)</p><p></p>
   </div>
   
 
+
 </header>
+
 
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -89,28 +118,36 @@ Github Repo Link
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><a href="https://github.com/stat301-2-2024-winter/final-project-2-cadaora" class="uri">https://github.com/stat301-2-2024-winter/final-project-2-cadaora</a></p>
+<p><a href="https://github.com/cadaora/final-project-2" class="uri">https://github.com/cadaora/final-project-2</a></p>
 </div>
 </div>
 <section id="introduction" class="level2 page-columns page-full">
 <h2 class="anchored" data-anchor-id="introduction"><strong>Introduction</strong></h2>
 <p>The goal of this project is to predict what year a song was released using various regression models. This is a unique exploration because the model cannot directly listen to the song. Humans can be quite good at this task when directly listening, so I wondered how a model would compare. Different genres have increased and decreased in popularity over time. The exploration could also reveal any general trends in the audio attributes of songs over time.</p>
-<div class="page-columns page-full"><p>For this project, I used the Free Music Archive (FMA) data set, which contains data on 106,574 different tracks.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The data set includes many audio features, such as energy or danceability, which were provided by Echonest (now Spotify).</p><div class="no-row-height column-margin column-container"><li id="fn1"><p><sup>1</sup>&nbsp;<a href="https://github.com/mdeff/fma/tree/master">FMA: A Dataset For Music Analysis</a></p></li></div></div>
-</section>
+<p>For this project, I used the Free Music Archive (FMA) data set, which contains data on 106,574 different tracks.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The data set includes many audio features, such as energy or danceability, which were provided by Echonest (now Spotify).</p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;<a href="https://github.com/mdeff/fma/tree/master">FMA: A Dataset For Music Analysis</a></p></div></div></section>
 <section id="data-overview" class="level2">
 <h2 class="anchored" data-anchor-id="data-overview"><strong>Data Overview</strong></h2>
-<div id="fig-year_dist" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/year_dist.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;1: Album Year Distribution</figcaption>
+<div id="fig-year_dist" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-year_dist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/year_dist.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-year_dist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Album Year Distribution
+</figcaption>
 </figure>
 </div>
-<p>The target variable is the year of a track’s corresponding album’s release. As seen in <a href="#fig-year_dist">Figure&nbsp;1</a>, most of the data is from the 2000s. Additionally, <a href="#tbl-skim-num">Table&nbsp;2</a> reveals that half of the tracks in the data set were released between 2008 and 2010. Because of this, it’s very important that the data be split using stratified sampling so that the training and test sets have similar distributions.</p>
+<p>The target variable is the year of a track’s corresponding album’s release. As seen in <a href="#fig-year_dist" class="quarto-xref">Figure&nbsp;1</a>, most of the data is from the 2000s. Additionally, <a href="#tbl-skim-num" class="quarto-xref">Table&nbsp;2</a> reveals that half of the tracks in the data set were released between 2008 and 2010. Because of this, it’s very important that the data be split using stratified sampling so that the training and test sets have similar distributions.</p>
 <div class="cell">
+<div id="tbl-skim-fact" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-skim-fact-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Factor Variable Features and Missingness
+</figcaption>
+<div aria-describedby="tbl-skim-fact-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="tbl-skim-fact" class="anchored">
-<table class="table table-sm table-striped small">
-<caption>Table&nbsp;1: Factor Variable Features and Missingness</caption>
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
 <colgroup>
 <col style="width: 22%">
 <col style="width: 11%">
@@ -148,12 +185,18 @@ Github Repo Link
 </table>
 </div>
 </div>
+</figure>
+</div>
 </div>
 <div class="cell">
+<div id="tbl-skim-num" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-skim-num-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Numeric Variable Distributions and Missingness
+</figcaption>
+<div aria-describedby="tbl-skim-num-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="tbl-skim-num" class="anchored">
-<table class="table table-sm table-striped small">
-<caption>Table&nbsp;2: Numeric Variable Distributions and Missingness</caption>
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
 <colgroup>
 <col style="width: 20%">
 <col style="width: 12%">
@@ -326,22 +369,32 @@ Github Repo Link
 </table>
 </div>
 </div>
-</div>
-<p><a href="#tbl-skim-fact">Table&nbsp;1</a> shows that the only variable with any missingness is the type of album (<code>album_type</code>). Before training, I will have to impute the missing observations.</p>
-<div id="fig-num_spline" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/num_spline.png" width="653" height="600" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;2: Spline vs Linear Models for Numeric Predictor Variables</figcaption>
 </figure>
 </div>
-<p>In preparation for feature engineering, I checked if any numeric variables would benefit from using splines in the recipe. From <a href="#fig-num_spline">Figure&nbsp;2</a>, I thought album_char, artist_char, and instrumentalness could benefit from using splines.</p>
-<div id="fig-acoustic_year_genre" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/acoustic_year_genre.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;3: Average Acousticness Each Year by Genre</figcaption>
+</div>
+<p><a href="#tbl-skim-fact" class="quarto-xref">Table&nbsp;1</a> shows that the only variable with any missingness is the type of album (<code>album_type</code>). Before training, I will have to impute the missing observations.</p>
+<div id="fig-num_spline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-num_spline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/num_spline.png" width="653" height="600" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-num_spline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Spline vs Linear Models for Numeric Predictor Variables
+</figcaption>
 </figure>
 </div>
-<p>In order to explore the relationship between genre and audio feature variables, I looked at averages over time across genres. I theorized that perhaps some information about the year was carried in audio attributes and their genre. In <a href="#fig-acoustic_year_genre">Figure&nbsp;3</a>, I found that in some genres, such as rock, average acousticness steadily decreased over time, while in folk it remained the same. From this, I decided to add an interaction term between genre and acousticness.</p>
+<p>In preparation for feature engineering, I checked if any numeric variables would benefit from using splines in the recipe. From <a href="#fig-num_spline" class="quarto-xref">Figure&nbsp;2</a>, I thought album_char, artist_char, and instrumentalness could benefit from using splines.</p>
+<div id="fig-acoustic_year_genre" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-acoustic_year_genre-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/acoustic_year_genre.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acoustic_year_genre-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Average Acousticness Each Year by Genre
+</figcaption>
+</figure>
+</div>
+<p>In order to explore the relationship between genre and audio feature variables, I looked at averages over time across genres. I theorized that perhaps some information about the year was carried in audio attributes and their genre. In <a href="#fig-acoustic_year_genre" class="quarto-xref">Figure&nbsp;3</a>, I found that in some genres, such as rock, average acousticness steadily decreased over time, while in folk it remained the same. From this, I decided to add an interaction term between genre and acousticness.</p>
 </section>
 <section id="methods" class="level2">
 <h2 class="anchored" data-anchor-id="methods"><strong>Methods</strong></h2>
@@ -354,10 +407,14 @@ Github Repo Link
 <section id="model-building-selection-results" class="level2">
 <h2 class="anchored" data-anchor-id="model-building-selection-results"><strong>Model Building &amp; Selection Results</strong></h2>
 <div class="cell">
+<div id="tbl-eval-rmse" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eval-rmse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: RMSE of Models after Resampling
+</figcaption>
+<div aria-describedby="tbl-eval-rmse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="tbl-eval-rmse" class="anchored">
-<table class="table table-sm table-striped small">
-<caption>Table&nbsp;3: RMSE of Models after Resampling</caption>
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
 <th style="text-align: left;">Model</th>
@@ -437,13 +494,19 @@ Github Repo Link
 </table>
 </div>
 </div>
+</figure>
+</div>
 </div>
 <p>Using RMSE, I compared the models in order to determine a final model. It isn’t surprising that the tree-based models performed best. I didn’t expect KNN to perform best because it would be sensitive to outliers in the training data. Additionally, an advantage of the tree-based models is that they’re more flexible than the linear models.</p>
 <div class="cell">
+<div id="tbl-linear-penalty" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-linear-penalty-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Penalties of Linear Models
+</figcaption>
+<div aria-describedby="tbl-linear-penalty-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="tbl-linear-penalty" class="anchored">
-<table class="table table-sm table-striped small">
-<caption>Table&nbsp;4: Penalties of Linear Models</caption>
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
 <th style="text-align: left;">Model</th>
@@ -471,26 +534,40 @@ Github Repo Link
 </table>
 </div>
 </div>
+</figure>
+</div>
 </div>
 <p>Both lasso models and both ridge models landed on the same penalty as their respective alternative models. Both penalty terms are somewhat small, so it’s possible that the ridge and lasso models didn’t do much better than a standard linear model would.</p>
-<div id="fig-knn_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/knn_tune.png" height="536" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;4: KNN Neighbors Tuning</figcaption>
+<div id="fig-knn_tune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-knn_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/knn_tune.png" height="536" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-knn_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: KNN Neighbors Tuning
+</figcaption>
 </figure>
 </div>
-<div id="fig-alt_knn_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/alt_knn_tune.png" height="536" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;5: Alternative KNN Neighbors Tuning</figcaption>
+<div id="fig-alt_knn_tune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alt_knn_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/alt_knn_tune.png" height="536" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alt_knn_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Alternative KNN Neighbors Tuning
+</figcaption>
 </figure>
 </div>
-<p>As seen in <a href="#tbl-eval-rmse">Table&nbsp;3</a>, the alternative KNN model performed significantly better than the standard model. This suggests some useful information was gathered from the splines or the interaction term. For the standard model, 15 was the ideal number of neighbors, while for the alternative model, it was 8. However, increasing the number of nearest neighbors in the standard model likely wouldn’t lead to much improvement, as it seems to be leveling off.</p>
+<p>As seen in <a href="#tbl-eval-rmse" class="quarto-xref">Table&nbsp;3</a>, the alternative KNN model performed significantly better than the standard model. This suggests some useful information was gathered from the splines or the interaction term. For the standard model, 15 was the ideal number of neighbors, while for the alternative model, it was 8. However, increasing the number of nearest neighbors in the standard model likely wouldn’t lead to much improvement, as it seems to be leveling off.</p>
 <div class="cell">
+<div id="tbl-tree" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Tuning Paramaters of Tree-Based Models
+</figcaption>
+<div aria-describedby="tbl-tree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="tbl-tree" class="anchored">
-<table class="table table-sm table-striped small">
-<caption>Table&nbsp;5: Tuning Paramaters of Tree-Based Models</caption>
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
 <th style="text-align: left;">Model</th>
@@ -528,31 +605,45 @@ Github Repo Link
 </table>
 </div>
 </div>
+</figure>
+</div>
 </div>
 <p>The tree-based models tended to perform better than the non-tree-based models. The models also all landed on the same ideal parameters. Because both standard models performed better than their respective alternative models, I focused most of my tuning parameter analysis on them.</p>
-<div id="fig-rf_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/rf_tune.png" class="img-fluid figure-img" width="602"></p>
-<figcaption class="figure-caption">Figure&nbsp;6: Random Forest RMSE During Tuning</figcaption>
+<div id="fig-rf_tune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rf_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/rf_tune.png" class="img-fluid figure-img" width="602">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rf_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Random Forest RMSE During Tuning
+</figcaption>
 </figure>
 </div>
-<div id="fig-bt_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/bt_tune.png" width="533" height="600" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;7: Boosted Tree RMSE During Tuning</figcaption>
+<div id="fig-bt_tune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bt_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/bt_tune.png" width="533" height="600" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bt_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Boosted Tree RMSE During Tuning
+</figcaption>
 </figure>
 </div>
-<p><a href="#fig-rf_tune">Figure&nbsp;6</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune">Figure&nbsp;7</a> shows that the boosted tree model performed best at a learning rate of 0.501. We also see that the 0.501 rate and size 2 node model continued to improve significantly as predictors increased. This contrasts with the size 2 random forest node model, which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors, the boosted tree model could possibly surpass the random forest model.</p>
+<p><a href="#fig-rf_tune" class="quarto-xref">Figure&nbsp;6</a> shows that the random forest model performed best with 14 randomly selected predictors and a minimal node size of 2. <a href="#fig-bt_tune" class="quarto-xref">Figure&nbsp;7</a> shows that the boosted tree model performed best at a learning rate of 0.501. We also see that the 0.501 rate and size 2 node model continued to improve significantly as predictors increased. This contrasts with the size 2 random forest node model, which starts to level off around 14 predictors. These models could possibly benefit from further tuning. With a larger number of randomly selected predictors, the boosted tree model could possibly surpass the random forest model.</p>
 <p>Although the boosted tree model and random forest model overlap within two standard errors of each other, I opted for the random forest model. The random forest model is simpler and may better avoid potential overfitting.</p>
 </section>
 <section id="final-model-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="final-model-analysis"><strong>Final Model Analysis</strong></h2>
 <p>I assessed the final model using RMSE along with Mean Average Error (MAE), Mean Absolute Percentage Error (MAPE), and the coefficient of determination (<span class="math inline">\(R^2\)</span>).</p>
 <div class="cell">
+<div id="tbl-final-metrics" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-final-metrics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Metrics of Final Random Forest Model
+</figcaption>
+<div aria-describedby="tbl-final-metrics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="tbl-final-metrics" class="anchored">
-<table class="table table-sm table-striped small">
-<caption>Table&nbsp;6: Metrics of Final Random Forest Model</caption>
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
 <th style="text-align: left;">Metric</th>
@@ -585,15 +676,21 @@ Github Repo Link
 </table>
 </div>
 </div>
-</div>
-<p>The RMSE is greater than expected as compared to the resampled RMSE, meaning it performed worse. Despite this, it still performed significantly better than the null model, so the predictive model has some promise. Our MAE means that, on average, we are 1.847 years away from the actual release year. The MAPE means that the average difference between our predicted year and the actual year is 9.23%. The low <span class="math inline">\(R^2\)</span> means the model and the data correlate very little. This isn’t necessarily a bad thing; it just means the model doesn’t explain much of the target variable’s variance around the mean.</p>
-<div id="fig-final_pred_zoom" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/final_pred_zoom.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;8: Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)</figcaption>
 </figure>
 </div>
-<p>As seen in <a href="#fig-final_pred_zoom">Figure&nbsp;8</a>, the predicted values and true values are somewhat similar. From this, we can conclude that the final random forest model does moderately well. I believe the simplicity and versatility of the random forest model are a huge benefit.</p>
+</div>
+<p>The RMSE is greater than expected as compared to the resampled RMSE, meaning it performed worse. Despite this, it still performed significantly better than the null model, so the predictive model has some promise. Our MAE means that, on average, we are 1.847 years away from the actual release year. The MAPE means that the average difference between our predicted year and the actual year is 9.23%. The low <span class="math inline">\(R^2\)</span> means the model and the data correlate very little. This isn’t necessarily a bad thing; it just means the model doesn’t explain much of the target variable’s variance around the mean.</p>
+<div id="fig-final_pred_zoom" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-final_pred_zoom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/final_pred_zoom.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-final_pred_zoom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Predicted Values vs Estimated Values of Target Variable Album Year (1980-2015)
+</figcaption>
+</figure>
+</div>
+<p>As seen in <a href="#fig-final_pred_zoom" class="quarto-xref">Figure&nbsp;8</a>, the predicted values and true values are somewhat similar. From this, we can conclude that the final random forest model does moderately well. I believe the simplicity and versatility of the random forest model are a huge benefit.</p>
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion"><strong>Conclusion</strong></h2>
@@ -604,55 +701,87 @@ Github Repo Link
 </section>
 <section id="appendix-eda" class="level3">
 <h3 class="anchored" data-anchor-id="appendix-eda"><strong>Appendix: EDA</strong></h3>
-<div id="fig-fact_count" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/fact_count.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;9: Factor Variable Observation Counts</figcaption>
+<div id="fig-fact_count" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fact_count-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fact_count.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fact_count-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Factor Variable Observation Counts
+</figcaption>
 </figure>
 </div>
 </section>
 <section id="appendix-model-analysis" class="level3">
 <h3 class="anchored" data-anchor-id="appendix-model-analysis"><strong>Appendix: Model Analysis</strong></h3>
-<div id="fig-ridge_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/ridge_tune.png" width="600" height="500" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;10: Ridge Model Penalty Tuning</figcaption>
+<div id="fig-ridge_tune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ridge_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/ridge_tune.png" width="600" height="500" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ridge_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Ridge Model Penalty Tuning
+</figcaption>
 </figure>
 </div>
-<div id="fig-alt_ridge_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/alt_ridge_tune.png" width="602" height="500" class="figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;11: Alternative Ridge Model Penalty Tuning</figcaption>
+<div id="fig-alt_ridge_tune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alt_ridge_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/alt_ridge_tune.png" width="602" height="500" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alt_ridge_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: Alternative Ridge Model Penalty Tuning
+</figcaption>
 </figure>
 </div>
-<div id="fig-lasso_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/lasso_tune.png" class="img-fluid figure-img" width="600"></p>
-<figcaption class="figure-caption">Figure&nbsp;12: Lasso Model Penalty Tuning</figcaption>
+<div id="fig-lasso_tune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lasso_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/lasso_tune.png" class="img-fluid figure-img" width="600">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lasso_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12: Lasso Model Penalty Tuning
+</figcaption>
 </figure>
 </div>
-<div id="fig-alt_lasso_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/alt_lasso_tune.png" class="img-fluid figure-img" width="602"></p>
-<figcaption class="figure-caption">Figure&nbsp;13: Alternative Lasso Model Penalty Tuning</figcaption>
+<div id="fig-alt_lasso_tune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alt_lasso_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/alt_lasso_tune.png" class="img-fluid figure-img" width="602">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alt_lasso_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;13: Alternative Lasso Model Penalty Tuning
+</figcaption>
 </figure>
 </div>
-<div id="fig-alt_rf" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/alt_rf_tune.png" class="img-fluid figure-img" width="600"></p>
-<figcaption class="figure-caption">Figure&nbsp;14: Alternative Random Forest Model Tuning</figcaption>
+<div id="fig-alt_rf" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alt_rf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/alt_rf_tune.png" class="img-fluid figure-img" width="600">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alt_rf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14: Alternative Random Forest Model Tuning
+</figcaption>
 </figure>
 </div>
-<div id="fig-alt_bt_tune" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/alt_bt_tune.png" class="img-fluid figure-img" width="602"></p>
-<figcaption class="figure-caption">Figure&nbsp;15: Alternative Boosted Tree Tuning</figcaption>
+<div id="fig-alt_bt_tune" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alt_bt_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/alt_bt_tune.png" class="img-fluid figure-img" width="602">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alt_bt_tune-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;15: Alternative Boosted Tree Tuning
+</figcaption>
 </figure>
 </div>
-<div id="fig-final_pred" class="quarto-figure quarto-figure-center anchored">
-<figure class="figure">
-<p><img src="figures/final_pred.png" class="img-fluid figure-img"></p>
-<figcaption class="figure-caption">Figure&nbsp;16: Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)</figcaption>
+<div id="fig-final_pred" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-final_pred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/final_pred.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-final_pred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;16: Final Model: Predicted Values vs Estimated Values of Target Variable Album Year (1900-2015)
+</figcaption>
 </figure>
 </div>
 </section>
@@ -696,18 +825,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
     }
     return false;
   }
-  const clipboard = new window.ClipboardJS('.code-copy-button', {
-    text: function(trigger) {
-      const codeEl = trigger.previousElementSibling.cloneNode(true);
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
-        }
-      }
-      return codeEl.innerText;
-    }
-  });
-  clipboard.on('success', function(e) {
+  const onCopySuccess = function(e) {
     // button target
     const button = e.trigger;
     // don't keep focus
@@ -739,11 +857,50 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
     }, 1000);
     // clear code selection
     e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
   });
-  function tippyHover(el, contentFn) {
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
     const config = {
       allowHTML: true,
-      content: contentFn,
       maxWidth: 500,
       delay: 100,
       arrow: false,
@@ -753,8 +910,17 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
       interactive: true,
       interactiveBorder: 10,
       theme: 'quarto',
-      placement: 'bottom-start'
+      placement: 'bottom-start',
     };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
     window.tippy(el, config); 
   }
   const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
@@ -766,7 +932,130 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
       try { href = new URL(href).hash; } catch {}
       const id = href.replace(/^#\/?/, "");
       const note = window.document.getElementById(id);
-      return note.innerHTML;
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
     });
   }
       let selectedAnnoteEl;
@@ -810,6 +1099,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
             }
             div.style.top = top - 2 + "px";
             div.style.height = height + 4 + "px";
+            div.style.left = 0;
             let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
             if (gutterDiv === null) {
               gutterDiv = window.document.createElement("div");
@@ -835,6 +1125,32 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
         });
         selectedAnnoteEl = undefined;
       };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
       // Attach click handler to the DT
       const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
       for (const annoteDlNode of annoteDls) {
@@ -895,6 +1211,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 });
 </script>
 </div> <!-- /content -->
+
 
 
 

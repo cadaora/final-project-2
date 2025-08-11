@@ -31,7 +31,7 @@ songs <- read_rds("data/songs.rds")
 ::: {.callout-tip icon="false"}
 ## Github Repo Link
 
-<https://github.com/stat301-2-2024-winter/final-project-2-cadaora>
+<https://github.com/cadaora/final-project-2>
 :::
 
 ## **Introduction**
@@ -113,7 +113,7 @@ Both lasso models and both ridge models landed on the same penalty as their resp
 
 ![Alternative KNN Neighbors Tuning](figures/alt_knn_tune.png){#fig-alt_knn_tune height="536"}
 
-As seen in @tbl-eval-rmse, the alternative KNN model performed significantly better than the standard model. This suggests some useful information was gathered from the splines or the interaction term. For the standard model, 15 was the ideal number of neighbors, while for the alternative model, it was 8. However, increasing the number of nearest neighbors in the standard model likely wouldn't lead to much improvement, as it seems to be leveling off. 
+As seen in @tbl-eval-rmse, the alternative KNN model performed significantly better than the standard model. This suggests some useful information was gathered from the splines or the interaction term. For the standard model, 15 was the ideal number of neighbors, while for the alternative model, it was 8. However, increasing the number of nearest neighbors in the standard model likely wouldn't lead to much improvement, as it seems to be leveling off.
 
 ```{r}
 #| label: tbl-tree
